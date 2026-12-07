@@ -1,0 +1,90 @@
+# maxpazdzior.github.io
+
+Persönliche Portfolio-Website von **Max Pazdzior (DropzZ)**, angehender Fachinformatiker für Anwendungsentwicklung.
+
+**Live:** [maxpazdzior.github.io](https://maxpazdzior.github.io)
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![GitHub Pages](https://img.shields.io/badge/Hosting-GitHub%20Pages-222222?logo=githubpages&logoColor=white)
+
+---
+
+## Über das Projekt
+
+Die Seite stellt mich, meine Umschulung und meine Softwareprojekte vor. Gestaltet ist sie wie ein Code-Editor: Das Profil steht als Code-Objekt im Editor, daneben läuft ein Terminal, in das Besucher selbst Befehle eingeben können.
+
+Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: eine einzelne HTML-Datei mit eigenem CSS und JavaScript.
+
+## Funktionen
+
+- **Interaktives Terminal:** Befehle wie `help`, `whoami`, `projekte` oder `umschulung` liefern Antworten direkt auf der Seite.
+- **Befehlspalette:** Mit <kbd>Strg</kbd> + <kbd>K</kbd> springt man zu jedem Abschnitt, öffnet Code-Beispiele oder Bildergalerien.
+- **Projektübersicht mit Filter:** Projekte lassen sich nach Technologie filtern (Python, Web, Rust, Godot).
+- **Bildergalerien:** Screenshots der Projekte öffnen sich in einer Lightbox, bedienbar per Maus, Tastatur oder Wischgeste.
+- **Code-Beispiele:** Kommentierte Auszüge aus echten Projekten mit Syntax-Highlighting.
+- **Live-Fortschritt der Umschulung:** Zeitleiste und Kennzahlen werden anhand des aktuellen Datums berechnet.
+- **Responsive und barrierearm:** Optimiert für Desktop und Smartphone, vollständig per Tastatur bedienbar, Animationen werden bei aktivierter Einstellung „Bewegung reduzieren“ abgeschaltet.
+
+## Technik
+
+| Bereich | Umsetzung |
+| --- | --- |
+| Struktur | HTML5, semantisches Markup |
+| Gestaltung | CSS3 (Grid, Flexbox, Custom Properties, `clamp()`) |
+| Logik | Vanilla JavaScript (ES2020), keine Frameworks |
+| Animationen | CSS-Transitions, `IntersectionObserver`, `requestAnimationFrame` |
+| Externe Ressourcen | [Google Fonts](https://fonts.google.com), [Font Awesome](https://fontawesome.com), [highlight.js](https://highlightjs.org) |
+| Hosting | GitHub Pages |
+
+## Aufbau
+
+```
+.
+├── index.html   # komplette Seite: Struktur, Styles und Skripte
+├── img/         # Screenshots der vorgestellten Projekte
+└── README.md
+```
+
+## Lokal ansehen
+
+Repository klonen und `index.html` im Browser öffnen:
+
+```bash
+git clone https://github.com/MaxPazdzior/maxpazdzior.github.io.git
+cd maxpazdzior.github.io
+```
+
+Alternativ mit einem lokalen Webserver, zum Beispiel:
+
+```bash
+python -m http.server 8000
+```
+
+Anschließend ist die Seite unter `http://localhost:8000` erreichbar.
+
+## Vorgestellte Projekte
+
+| Projekt | Beschreibung | Technik |
+| --- | --- | --- |
+| DropzZ Bot | Discord-Bot mit Desktop-App: Musik, Moderation und das Musik-Quiz DropzZster | Python, discord.py |
+| Game Library | Zeigt alle installierten Spiele als Spielhüllen in einem 3D-Gaming-Zimmer | Godot 4, GDScript |
+| Retalhos de Portugal | Verschlüsselte Offline-Vereinsverwaltung für eine Folkloregruppe | Tauri 2, Rust, React |
+| Minecraft Server Control | Desktop-Verwaltung für Minecraft-Java-Server | Python |
+| Website Cheats | Browser-Erweiterung zum Anpassen von Werten in Singleplayer-Browserspielen | JavaScript |
+| AutoClicker | Auto-Clicker mit frei wählbaren globalen Hotkeys | Python |
+
+## Datenschutz
+
+Personenbezogene Daten in den Screenshots, etwa Namen von Vereinsmitgliedern, wurden vor der Veröffentlichung unkenntlich gemacht. Die Seite setzt keine Cookies und verwendet kein Tracking. Schriftarten, Icons und das Syntax-Highlighting werden von externen Anbietern (Google Fonts, cdnjs) geladen.
+
+## Kontakt
+
+- GitHub: [@MaxPazdzior](https://github.com/MaxPazdzior)
+- Discord: `vdropzz`, [Server beitreten](https://discord.gg/6SBat4xr5S)
+- Instagram: [@vdropzz](https://www.instagram.com/vdropzz/)
+
+---
+
+© 2026 Max Pazdzior. Alle Rechte vorbehalten.
