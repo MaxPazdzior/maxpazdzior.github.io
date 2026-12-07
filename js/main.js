@@ -86,6 +86,7 @@ const cmds={
   steam:()=>`steamcommunity.com/id/${h('therealdropzz')}`,
   twitch:()=>`twitch.tv/${h('therealdropzz')}`,
   github:()=>`github.com/${h('maxpazdzior')}`,
+  linkedin:()=>`linkedin.com/in/${h('max-pazdzior')}`,
   umschulung:()=>`Fachinformatiker · Anwendungsentwicklung · IBB\n03.08.2026 bis Juli 2028 · ${h(U.pct+' % geschafft')}\nNoch ${U.toAp} Tage bis zur ersten IHK-Prüfung.`,
   lek:()=>{
     if(!LEK.length)return 'Noch keine LEKs eingetragen.';
