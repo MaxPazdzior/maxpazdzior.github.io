@@ -58,12 +58,21 @@ U.day=Math.max(0,Math.min(U.total,Math.round((today-uS)/DAY)+1));
 U.pct=Math.round(U.day/U.total*100);
 U.toAp=Math.max(0,Math.round((ap1-today)/DAY));
 
+const LEK=(window.LEKS||[]).map(x=>({...x,d:pd(x.datum),has:x.note!=null})).sort((a,b)=>a.d-b.d);
+const lekDone=LEK.filter(x=>x.has),lekNext=LEK.filter(x=>!x.has&&x.d>=today);
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const lekAvgN=avg(lekDone.map(x=>x.note)),lekAvgP=avg(lekDone.filter(x=>x.prozent!=null).map(x=>x.prozent));
+const dec=(n,k=2)=>n.toLocaleString('de-DE',{minimumFractionDigits:k,maximumFractionDigits:k});
+const dmy=d=>d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+const inDays=d=>{const n=Math.round((d-today)/DAY);return n===0?'heute':n===1?'morgen':`in ${n} Tagen`};
+const NOTE=['','sehr gut','gut','befriedigend','ausreichend','mangelhaft','ungenügend'];
+
 const term=$('#term'),tout=$('#tout'),inl=$('#inl'),tin=$('#tin');
 const P='<span class="q">➜</span> <span class="k">~</span> ';
 const print=(html,cls='o')=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;tout.appendChild(d);term.scrollTop=term.scrollHeight;return d};
 const h=t=>`<span class="hl">${t}</span>`;
 const cmds={
-  help:()=>`Befehle: ${['whoami','projekte','skills','hobbys','umschulung','ziel','r6','musik','discord','code','clear'].map(h).join(', ')}`,
+  help:()=>`Befehle: ${['whoami','projekte','skills','hobbys','umschulung','lek','ziel','r6','musik','discord','code','clear'].map(h).join(', ')}`,
   whoami:()=>`max, 27, gelsenkirchen  ${h('(aka DropzZ)')}`,
   projekte:()=>'dropzz-bot   dropzzster   game-library\nretalhos   minecraft-server\nwebsite-cheats   autoclicker',
   skills:()=>'Python · SQL · PHP · TypeScript · JavaScript · Rust · GDScript',
@@ -78,6 +87,14 @@ const cmds={
   twitch:()=>`twitch.tv/${h('therealdropzz')}`,
   github:()=>`github.com/${h('maxpazdzior')}`,
   umschulung:()=>`Fachinformatiker · Anwendungsentwicklung · IBB\n03.08.2026 bis Juli 2028 · ${h(U.pct+' % geschafft')}\nNoch ${U.toAp} Tage bis zur ersten IHK-Prüfung.`,
+  lek:()=>{
+    if(!LEK.length)return 'Noch keine LEKs eingetragen.';
+    const w=Math.max(...LEK.map(x=>x.fach.length))+2;
+    const rows=LEK.map(x=>`${esc(x.fach.padEnd(w))}${dmy(x.d).slice(0,6)}  `+(x.has?h(`Note ${x.note}`)+(x.prozent!=null?`  ${dec(x.prozent)} %`:''):x.d>=today?inDays(x.d):'Note ausstehend'));
+    if(lekAvgN!=null)rows.push(`Schnitt: ${h(dec(lekAvgN))}`+(lekAvgP!=null?` · Ø ${dec(lekAvgP)} %`:''));
+    return rows.join('\n');
+  },
+  noten:()=>cmds.lek(),
   kontakt:()=>{setTimeout(()=>go('#kontakt'),500);return `Discord: ${h('vdropzz')}  · springe zu Kontakt …`},
   code:()=>{setTimeout(()=>go('#code'),500);return 'öffne Code-Schnipsel …'},
   ls:()=>'about.txt   projekte/   code/   kontakt.txt',
@@ -186,6 +203,22 @@ $('#pPct').textContent=`${U.pct} %`;
 $('#pAp').textContent=U.toAp>0?String(U.toAp):'geschafft';
 $('#pApL').textContent=U.toAp>0?'Tage bis zur ersten IHK-Prüfung am 29.09.2027':'Erste IHK-Prüfung am 29.09.2027';
 const tog=pd('2020-09-29');let yrs=today.getFullYear()-tog.getFullYear();if(today<new Date(today.getFullYear(),8,29))yrs--;$('#yrs').textContent=String(yrs);
+const lsum=$('#lsum'),llist=$('#llist');
+if(LEK.length){
+  const nx=lekNext[0];
+  lsum.innerHTML=[
+    [lekAvgN!=null?dec(lekAvgN):'–','Notenschnitt'],
+    [lekAvgP!=null?dec(lekAvgP,1)+' %':'–','im Schnitt erreicht'],
+    [`${lekDone.length} / ${LEK.length}`,'LEKs mit Note'],
+    [nx?esc(nx.fach):'–',nx?`nächste LEK, ${inDays(nx.d)} (${dmy(nx.d)})`:'keine LEK geplant']
+  ].map(([b,s])=>`<div class="pc"><b>${b}</b><span>${s}</span></div>`).join('');
+  llist.innerHTML=LEK.map(x=>{
+    const st=x.has?'ok':x.d>=today?(x===nx?'up nx':'up'):'wait';
+    const pct=x.prozent!=null?`<span class="lbar"><i style="--w:${Math.min(100,x.prozent)}%"></i></span><span class="mono">${dec(x.prozent)} %</span>`:'';
+    const info=x.has?(NOTE[x.note]||'bewertet'):x.d>=today?`steht an · ${inDays(x.d)}`:'geschrieben · Note ausstehend';
+    return `<li class="lr ${st}" data-n="${x.has?x.note:''}"><span class="ld mono">${dmy(x.d)}</span><span class="lf"><b>${esc(x.fach)}</b><small>${info}</small></span><span class="lp">${pct}</span><span class="lg" aria-label="${x.has?'Note '+x.note:'noch keine Note'}">${x.has?x.note:'?'}</span></li>`;
+  }).join('');
+}else{lsum.remove();llist.innerHTML='<li class="lr wait"><span class="lf"><small>Noch keine LEKs eingetragen.</small></span></li>'}
 function fillTrack(){$('#track').style.setProperty('--fill',fillPct.toFixed(2)+'%');$('#pBar').style.width=U.pct+'%'}
 
 const items=$$('.rv'),track=$('#track');
@@ -263,6 +296,7 @@ const pal=$('#pal'),pin=$('#pinput'),plist=$('#plist');
 const acts=[
   {t:'Über mich',k:'Abschnitt',i:'fa-solid fa-user',a:()=>go('#ueber')},
   {t:'Umschulung',k:'Abschnitt',i:'fa-solid fa-graduation-cap',a:()=>go('#umschulung')},
+  {t:'LEK-Tracker und Noten',k:'Abschnitt',i:'fa-solid fa-clipboard-check',a:()=>go('#lek')},
   {t:'Projekte',k:'Abschnitt',i:'fa-solid fa-folder-open',a:()=>go('#projekte')},
   {t:'Code-Schnipsel',k:'Abschnitt',i:'fa-solid fa-file-code',a:()=>go('#code')},
   {t:'Werkzeugkiste',k:'Abschnitt',i:'fa-solid fa-toolbox',a:()=>go('#tools')},
