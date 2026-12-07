@@ -228,7 +228,8 @@ kbd{font:500 12px "JetBrains Mono",monospace;padding:2px 6px;border-radius:5px;b
 .tl b{font:500 14.5px "JetBrains Mono",monospace}
 .tl span{display:block;color:var(--mu);font-size:14px;font-family:Inter,sans-serif;font-weight:400}
 .tl em{font:normal 12.5px "JetBrains Mono",monospace;color:var(--st);white-space:nowrap}
-.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:40px}
+.cg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:40px}
+.cg .lk-discord{grid-column:span 2}
 .lk{position:relative;display:flex;flex-direction:column;gap:18px;padding:22px;border-radius:16px;border:1px solid var(--ln);background:var(--p);transition:transform .45s var(--ease),border-color .3s,background .3s}
 .lk:hover{transform:translateY(-5px);border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,var(--p))}
 .lk i.b{font-size:28px;color:var(--c)}
@@ -280,6 +281,7 @@ footer img{width:22px;vertical-align:-5px;margin-right:8px}
 .d8{--d:.08s}
 .lk-discord{--c:#5865f2}
 .lk-github{--c:#e9eef3}
+.lk-linkedin{--c:#0a8fe0}
 .lk-instagram{--c:#e1306c}
 .lk-spotify{--c:#1ed760}
 .lk-twitch{--c:#9146ff}
@@ -313,6 +315,7 @@ footer img{width:22px;vertical-align:-5px;margin-right:8px}
 .logo .nm{display:none}
 .links a{padding:8px 9px;font-size:14px}
 .pg,.hob,.cg{grid-template-columns:minmax(0,1fr)}
+.cg .lk-discord{grid-column:auto}
 .code{font-size:13px}.code .n{width:38px;padding-right:14px}
 .inl input{font-size:16px}
 .sb .r{margin-left:0}
