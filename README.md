@@ -15,7 +15,7 @@ Persönliche Portfolio-Website von **Max Pazdzior (DropzZ)**, angehender Fachinf
 
 Die Seite stellt mich, meine Umschulung und meine Softwareprojekte vor. Gestaltet ist sie wie ein Code-Editor: Das Profil steht als Code-Objekt im Editor, daneben läuft ein Terminal, in das Besucher selbst Befehle eingeben können.
 
-Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: eine einzelne HTML-Datei mit eigenem CSS und JavaScript.
+Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, CSS und JavaScript sind sauber in eigene Dateien getrennt.
 
 ## Funktionen
 
@@ -42,8 +42,13 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: eine ei
 
 ```
 .
-├── index.html   # komplette Seite: Struktur, Styles und Skripte
-├── img/         # Screenshots der vorgestellten Projekte
+├── index.html        # Struktur und Inhalte
+├── css/
+│   └── style.css     # Gestaltung, Layout und Animationen
+├── js/
+│   ├── main.js       # Logik: Terminal, Galerien, Filter, Befehlspalette, Zeitstrahl
+│   └── snippets.js   # Code-Beispiele mit Erklärungen
+├── img/              # Logo und Screenshots der Projekte
 └── README.md
 ```
 
