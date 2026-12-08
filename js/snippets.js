@@ -15,11 +15,6 @@ window.SNIPPETS = [
 </ul>
 `,
     code: String.raw`
-//! Schlüsselkette:
-//!   Passwort ──Argon2id(64 MiB, 3 Runden)──▶ Passwort-Schlüssel (KEK)
-//!   KEK ──AES-256-GCM──▶ entschlüsselt den zufälligen Datenschlüssel (DEK)
-//!   DEK ──AES-256-GCM──▶ jeder Datensatz und jede Mediendatei einzeln
-
 pub fn seal(key: &[u8; 32], plain: &[u8], aad: &[u8]) -> Result<Vec<u8>, String> {
     let nonce = random::<12>();
     let ct = Aes256Gcm::new(key.into())
@@ -116,7 +111,6 @@ static func parse_vdf(text: String) -> Dictionary:
 `,
     code: String.raw`
 def decade_color(year: int) -> tuple[int, int, int]:
-    """Jedes Jahrzehnt bekommt eine eigene, kräftige Kartenfarbe."""
     hue = ((year - 1900) / 10 * 0.083 + 0.55) % 1.0
     r, g, b = colorsys.hsv_to_rgb(hue, 0.68, 0.66)
     return int(r * 255), int(g * 255), int(b * 255)
@@ -153,43 +147,6 @@ elif software == "Paper":
         raise RuntimeError("Paper hat für diese Minecraft-Version keinen stabilen Build.")
     download(stable["downloads"]["server:default"]["url"], d / "server.jar")
     self._write_launch("java -Xms2G -Xmx4G -jar server.jar nogui")
-`
-  },
-  {
-    id: "walk",
-    file: "popup.js",
-    lang: "javascript",
-    icon: "fa-brands fa-js",
-    info: `
-<div class="pj"><span>Website Cheats</span>JavaScript</div>
-<h3>Spielwerte aufspüren</h3>
-<p>Die Erweiterung durchsucht die JavaScript-Objekte einer Seite nach Werten wie Geld, Leben oder Punkten, damit man sie in Singleplayer-Browserspielen ändern kann.</p>
-<ul>
-  <li>Ein <code>WeakSet</code> verhindert Endlosschleifen, wenn Objekte sich gegenseitig referenzieren.</li>
-  <li>Typische Namen wie <code>money</code>, <code>player</code> oder <code>save</code> werden zuerst durchsucht.</li>
-  <li>Höchstens 3500 Treffer und 5 Ebenen Tiefe, damit der Browser nicht einfriert.</li>
-</ul>
-<p class="short">Gekürzt, die Schleife geht im Original weiter.</p>
-`,
-    code: String.raw`
-function walk(object, path, depth) {
-  if (!object || (typeof object !== "object" && typeof object !== "function")) return;
-  if (seen.has(object) || output.length >= maxEntries) return;
-  seen.add(object);
-  let names;
-  try { names = Object.getOwnPropertyNames(object); } catch { return; }
-  const priority = (key) => {
-    if (path.length === 0) return key === "App" ? 0 : key === "Game" ? 1 : key === "player" ? 2 : key === "saveData" ? 3 : 10;
-    return /^(game|player|party|money|currency|attack|click|stat|save|multiplier|items?|pok[eé]balls?)$/i.test(key) ? 0 : 1;
-  };
-  names.sort((a, b) => priority(a) - priority(b));
-  for (const key of names) {
-    if (output.length >= maxEntries) break;
-    if (key === "__proto__" || key === "prototype" || key === "constructor") continue;
-    if (path.length === 0 && blocked.has(key)) continue;
-    // … Wert auslesen, Zahlen, Texte und Schalter merken, tiefer suchen
-  }
-}
 `
   }
 ];

@@ -92,8 +92,6 @@ kbd{font:500 12px "JetBrains Mono",monospace;padding:2px 6px;border-radius:5px;b
 .track{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
 .track .here{position:absolute;left:var(--fill,0%);top:3px;width:18px;height:18px;margin-left:1px;border-radius:50%;background:var(--st);z-index:2;animation:pulse 2s infinite;transition:left 1.6s var(--ease),top 1.6s var(--ease)}
 .track li.done em::after{content:" · erledigt";color:var(--ok)}
-.track li.love::before,.track li.love.done::before{background:#e1306c;border-color:#e1306c}
-.track li.love em::after{content:none}
 .track span i{font-style:normal;color:var(--ink)}
 .track li.next em::after{content:" · als Nächstes";color:var(--ac)}
 .prog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:44px}

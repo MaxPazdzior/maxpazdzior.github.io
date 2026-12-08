@@ -23,7 +23,7 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 - **Befehlspalette:** Mit <kbd>Strg</kbd> + <kbd>K</kbd> springt man zu jedem Abschnitt, öffnet Code-Beispiele oder Bildergalerien.
 - **Projektübersicht mit Filter:** Projekte lassen sich nach Technologie filtern (Python, Web, Rust, Godot).
 - **Bildergalerien:** Screenshots der Projekte öffnen sich in einer Lightbox, bedienbar per Maus, Tastatur oder Wischgeste.
-- **Code-Beispiele:** Kommentierte Auszüge aus echten Projekten mit Syntax-Highlighting.
+- **Code-Beispiele:** Auszüge aus echten Projekten mit Syntax-Highlighting.
 - **Live-Fortschritt der Umschulung:** Zeitleiste und Kennzahlen werden anhand des aktuellen Datums berechnet.
 - **Responsive und barrierearm:** Optimiert für Desktop und Smartphone, vollständig per Tastatur bedienbar, Animationen werden bei aktivierter Einstellung „Bewegung reduzieren“ abgeschaltet.
 
@@ -40,17 +40,14 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 
 ## Aufbau
 
-```
-.
-├── index.html        # Struktur und Inhalte
-├── css/
-│   └── style.css     # Gestaltung, Layout und Animationen
-├── js/
-│   ├── main.js       # Logik: Terminal, Galerien, Filter, Befehlspalette, Zeitstrahl
-│   └── snippets.js   # Code-Beispiele mit Erklärungen
-├── img/              # Logo und Screenshots der Projekte
-└── README.md
-```
+| Pfad | Inhalt |
+| --- | --- |
+| `index.html` | Struktur, Inhalte und Vorschau-Infos für geteilte Links |
+| `css/style.css` | Gestaltung, Layout und Animationen |
+| `js/main.js` | Logik: Terminal, Galerien, Filter, Befehlspalette, Zeitstrahl |
+| `js/snippets.js` | Code-Beispiele mit Erklärungen |
+| `js/lek.js` | Daten für den LEK-Tracker |
+| `img/` | Logo, Vorschaubild `og-image.png` und Screenshots der Projekte |
 
 ## Lokal ansehen
 
@@ -77,8 +74,6 @@ Anschließend ist die Seite unter `http://localhost:8000` erreichbar.
 | Game Library | Zeigt alle installierten Spiele als Spielhüllen in einem 3D-Gaming-Zimmer | Godot 4, GDScript |
 | Retalhos de Portugal | Verschlüsselte Offline-Vereinsverwaltung für eine Folkloregruppe | Tauri 2, Rust, React |
 | Minecraft Server Control | Desktop-Verwaltung für Minecraft-Java-Server | Python |
-| Website Cheats | Browser-Erweiterung zum Anpassen von Werten in Singleplayer-Browserspielen | JavaScript |
-| AutoClicker | Auto-Clicker mit frei wählbaren globalen Hotkeys | Python |
 
 ## Datenschutz
 

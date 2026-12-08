@@ -13,7 +13,6 @@ const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=
 const copyText=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch(e){say('Kopieren ging nicht, bitte von Hand markieren')}};
 
 const code=[
-  [['c','// hallo, schön dass du da bist']],
   [['k','const '],['v','dropzz'],['p',' = {']],
   [['pr','  name'],['p',': '],['s','"Max"'],['p',',']],
   [['pr','  alias'],['p',': '],['s','"DropzZ"'],['p',',']],
@@ -74,10 +73,10 @@ const h=t=>`<span class="hl">${t}</span>`;
 const cmds={
   help:()=>`Befehle: ${['whoami','projekte','skills','hobbys','umschulung','lek','ziel','r6','musik','discord','code','clear'].map(h).join(', ')}`,
   whoami:()=>`max, 27, gelsenkirchen  ${h('(aka DropzZ)')}`,
-  projekte:()=>'dropzz-bot   dropzzster   game-library\nretalhos   minecraft-server\nwebsite-cheats   autoclicker',
+  projekte:()=>'dropzz-bot   dropzzster   game-library\nretalhos   minecraft-server',
   skills:()=>'Python · SQL · PHP · TypeScript · JavaScript · Rust · GDScript',
   hobbys:()=>'zocken, sport, lego, rätsel, backen, kochen,\nmusik, filme und natürlich programmieren',
-  r6:()=>`Rainbow Six Siege: ${h('15.000+ Stunden')} auf PC und PS.\nHöchster Rang: ${h('Champion')} (Konsole) · Mains: IQ & Ela\nDabei seit der Beta.`,
+  r6:()=>`Rainbow Six Siege auf ${h('PC und PS')}.\nHöchster Rang: ${h('Champion')} (Konsole) · Mains: IQ & Ela\nDabei seit der Beta.`,
   siege:()=>cmds.r6(),
   musik:()=>`Deutschrap, ganz vorne ${h('Gzuz')}. Sonst fast alles.\nSpotify: ${h('rs_dropzz')}`,
   ziel:()=>`Nach der Umschulung: ${h('Backend-Entwicklung')}.`,
