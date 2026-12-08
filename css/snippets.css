@@ -1,0 +1,247 @@
+.snippet-viewer {
+  margin-top: 36px;
+}
+
+.snippet-tabs {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bar);
+}
+
+.snippet-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-right: 1px solid var(--color-line);
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-muted);
+  font: 13px var(--font-mono);
+  cursor: pointer;
+  transition: color 0.25s, background 0.25s;
+}
+
+.snippet-tab:hover {
+  color: var(--color-text);
+  background: #ffffff06;
+}
+
+.snippet-tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  background: var(--color-panel);
+  color: var(--color-text);
+}
+
+.snippet-tab i {
+  font-size: 13px;
+}
+
+.snippet-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  min-height: 440px;
+}
+
+.snippet-code {
+  position: relative;
+  display: flex;
+  max-height: 520px;
+  padding: 20px 0;
+  overflow: auto;
+  background: var(--color-panel);
+  font: 13.5px/1.7 var(--font-mono);
+}
+
+.snippet-gutter {
+  flex: none;
+  padding: 0 16px 0 14px;
+  color: #3e4550;
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+
+.snippet-code pre {
+  margin: 0;
+  padding-right: 24px;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.snippet-info {
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-panel-dark);
+}
+
+.snippet-info h3 {
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+
+.snippet-info p {
+  color: var(--color-muted);
+  font-size: 15.5px;
+}
+
+.snippet-info ul {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.snippet-info li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--color-text-soft);
+  font-size: 15px;
+}
+
+.snippet-info li::before {
+  content: "›";
+  position: absolute;
+  left: 4px;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.snippet-info li code {
+  color: var(--color-yellow);
+  font: 13.5px var(--font-mono);
+}
+
+.snippet-project {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--color-comment);
+  font-size: 13px;
+}
+
+.snippet-project span {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #ff6b4a1a;
+  color: var(--color-accent);
+}
+
+.snippet-note {
+  margin: 0 0 14px;
+  color: var(--color-comment);
+  font-size: 13px;
+}
+
+.color-swatches {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 4px 0 16px;
+}
+
+.color-swatches div {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  padding-bottom: 6px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+  color: #fff;
+  font: 600 12.5px var(--font-body);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.color-swatches div:hover {
+  transform: translateY(-4px);
+}
+
+.snippet-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+.snippet-counter {
+  margin-right: auto;
+  color: var(--color-comment);
+  font-size: 13px;
+}
+
+.is-swapping {
+  animation: slide-up 0.55s var(--ease-out);
+}
+
+.hljs-keyword,
+.hljs-built_in,
+.hljs-selector-tag {
+  color: var(--color-accent);
+}
+
+.hljs-string,
+.hljs-regexp {
+  color: var(--color-yellow);
+}
+
+.hljs-number,
+.hljs-literal {
+  color: var(--color-purple);
+}
+
+.hljs-comment,
+.hljs-meta,
+.hljs-doctag {
+  color: var(--color-comment);
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.class_,
+.hljs-attr,
+.hljs-property,
+.hljs-type {
+  color: var(--color-blue);
+}
+
+.hljs-subst,
+.hljs-params,
+.hljs-variable {
+  color: var(--color-text);
+}
+
+@media (max-width: 900px) {
+  .snippet-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .snippet-info {
+    border-left: 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .snippet-code {
+    max-height: 420px;
+  }
+}
+
+@media (max-width: 600px) {
+  .color-swatches {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

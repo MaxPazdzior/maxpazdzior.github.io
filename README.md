@@ -33,7 +33,7 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 | --- | --- |
 | Struktur | HTML5, semantisches Markup |
 | Gestaltung | CSS3 (Grid, Flexbox, Custom Properties, `clamp()`) |
-| Logik | Vanilla JavaScript (ES2020), keine Frameworks |
+| Logik | Vanilla JavaScript (ES2020) als ES-Module, keine Frameworks |
 | Animationen | CSS-Transitions, `IntersectionObserver`, `requestAnimationFrame` |
 | Externe Ressourcen | [Google Fonts](https://fonts.google.com), [Font Awesome](https://fontawesome.com), [highlight.js](https://highlightjs.org) |
 | Hosting | GitHub Pages |
@@ -43,28 +43,35 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 | Pfad | Inhalt |
 | --- | --- |
 | `index.html` | Struktur, Inhalte und Vorschau-Infos für geteilte Links |
-| `css/style.css` | Gestaltung, Layout und Animationen |
-| `js/main.js` | Logik: Terminal, Galerien, Filter, Befehlspalette, Zeitstrahl |
-| `js/snippets.js` | Code-Beispiele mit Erklärungen |
-| `js/lek.js` | Daten für den LEK-Tracker |
+| `css/base.css` | Farben, Schriften, Grundstile und gemeinsame Animationen |
+| `css/layout.css` | Seitenraster, Navigation, Hintergrund und Footer |
+| `css/components.css` | Wiederverwendbare Bausteine: Buttons, Chips, Editor-Fenster, Screenshots, Toast |
+| `css/hero.css` … `css/contact.css` | Je eine Datei pro Bereich der Seite |
+| `css/overlays.css` | Befehlspalette und Lightbox |
+| `js/main.js` | Einstiegspunkt, startet alle Module |
+| `js/modules/` | Ein Modul pro Funktion: Terminal, Profil-Editor, Zeitstrahl, LEK-Tracker, Projekte, Code-Schnipsel, Lightbox, Befehlspalette, Effekte |
+| `js/utils/` | Hilfsfunktionen für DOM, Datumsangaben, Toast und Zwischenablage |
+| `js/data/profile.js` | Persönliche Angaben und Accounts, die an mehreren Stellen genutzt werden |
+| `js/data/leks.js` | Daten für den LEK-Tracker |
+| `js/data/snippets.js` | Code-Beispiele mit Erklärungen |
+| `js/data/galleries.js` | Bilder und Bildunterschriften der Galerien |
 | `img/` | Logo, Vorschaubild `og-image.png` und Screenshots der Projekte |
+
+Die Termine der Umschulung stehen nur im Zeitstrahl in `index.html` (`data-date`). Fortschritt, Countdown und Terminal lesen sie von dort.
 
 ## Lokal ansehen
 
-Repository klonen und `index.html` im Browser öffnen:
+Das JavaScript ist in ES-Module aufgeteilt. Browser laden Module nicht über `file://`, deshalb braucht die Seite einen lokalen Webserver:
 
 ```bash
 git clone https://github.com/MaxPazdzior/maxpazdzior.github.io.git
 cd maxpazdzior.github.io
-```
-
-Alternativ mit einem lokalen Webserver, zum Beispiel:
-
-```bash
 python -m http.server 8000
 ```
 
 Anschließend ist die Seite unter `http://localhost:8000` erreichbar.
+
+Formatiert wird mit [Prettier](https://prettier.io) (Einstellungen in `.prettierrc.json`) und `.editorconfig`.
 
 ## Vorgestellte Projekte
 

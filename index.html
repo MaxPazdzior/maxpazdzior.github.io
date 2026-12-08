@@ -1,355 +1,368 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DropzZ Portfolio</title>
-<meta name="claude:search" content="A dark personal portfolio website for a developer called DropzZ, styled like a code editor with a typing profile object and an interactive terminal visitors can type commands into. It shows his retraining as an application developer with a live progress timeline, hobbies, filterable projects, real annotated code snippets in an editor with tabs, a toolbox of small tools, and links to Discord, GitHub, LinkedIn, Instagram, Spotify, Twitch and Steam. Project cards open screenshot galleries in a lightbox. Includes a Ctrl+K command palette; resembles a developer portfolio or personal homepage.">
-<meta name="description" content="Max (DropzZ) aus Gelsenkirchen, angehender Fachinformatiker für Anwendungsentwicklung. Projekte, Code-Beispiele und der Weg durch die Umschulung.">
-<meta name="theme-color" content="#0d0f12">
-<link rel="canonical" href="https://maxpazdzior.github.io/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="de_DE">
-<meta property="og:site_name" content="DropzZ Portfolio">
-<meta property="og:url" content="https://maxpazdzior.github.io/">
-<meta property="og:title" content="Hi, ich bin Max. · DropzZ Portfolio">
-<meta property="og:description" content="Angehender Fachinformatiker für Anwendungsentwicklung. Discord-Bots, Desktop-Apps und Spiele-Tools mit Python, TypeScript, Rust und Godot.">
-<meta property="og:image" content="https://maxpazdzior.github.io/img/og-image.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Hi, ich bin Max. Angehender Fachinformatiker für Anwendungsentwicklung, daneben ein Code-Editor mit dem Profil als Objekt.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Hi, ich bin Max. · DropzZ Portfolio">
-<meta name="twitter:description" content="Angehender Fachinformatiker für Anwendungsentwicklung. Discord-Bots, Desktop-Apps und Spiele-Tools mit Python, TypeScript, Rust und Godot.">
-<meta name="twitter:image" content="https://maxpazdzior.github.io/img/og-image.png">
-<link rel="icon" type="image/png" href="img/logo.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DropzZ Portfolio</title>
+  <meta name="claude:search" content="A dark personal portfolio website for a developer called DropzZ, styled like a code editor with a typing profile object and an interactive terminal visitors can type commands into. It shows his retraining as an application developer with a live progress timeline, hobbies, filterable projects, real annotated code snippets in an editor with tabs, a toolbox of small tools, and links to Discord, GitHub, LinkedIn, Instagram, Spotify, Twitch and Steam. Project cards open screenshot galleries in a lightbox. Includes a Ctrl+K command palette; resembles a developer portfolio or personal homepage.">
+  <meta name="description" content="Max (DropzZ) aus Gelsenkirchen, angehender Fachinformatiker für Anwendungsentwicklung. Projekte, Code-Beispiele und der Weg durch die Umschulung.">
+  <meta name="theme-color" content="#0d0f12">
+  <link rel="canonical" href="https://maxpazdzior.github.io/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="DropzZ Portfolio">
+  <meta property="og:url" content="https://maxpazdzior.github.io/">
+  <meta property="og:title" content="Hi, ich bin Max. · DropzZ Portfolio">
+  <meta property="og:description" content="Angehender Fachinformatiker für Anwendungsentwicklung. Discord-Bots, Desktop-Apps und Spiele-Tools mit Python, TypeScript, Rust und Godot.">
+  <meta property="og:image" content="https://maxpazdzior.github.io/img/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi, ich bin Max. Angehender Fachinformatiker für Anwendungsentwicklung, daneben ein Code-Editor mit dem Profil als Objekt.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hi, ich bin Max. · DropzZ Portfolio">
+  <meta name="twitter:description" content="Angehender Fachinformatiker für Anwendungsentwicklung. Discord-Bots, Desktop-Apps und Spiele-Tools mit Python, TypeScript, Rust und Godot.">
+  <meta name="twitter:image" content="https://maxpazdzior.github.io/img/og-image.png">
+
+  <link rel="icon" type="image/png" href="img/logo.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/umschulung.css">
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/snippets.css">
+  <link rel="stylesheet" href="css/toolbox.css">
+  <link rel="stylesheet" href="css/contact.css">
+  <link rel="stylesheet" href="css/overlays.css">
 </head>
 <body>
-<div class="bar" id="bar"></div>
-<div class="grid-bg"></div>
-<div class="glow" id="glow"></div>
+  <div class="scroll-progress" id="scroll-progress"></div>
+  <div class="grid-background"></div>
+  <div class="cursor-glow" id="cursor-glow"></div>
 
-<nav>
-  <div class="wrap">
-    <a class="logo mono" href="#top" aria-label="DropzZ, zum Anfang"><img src="img/logo.png" alt=""><span class="nm">dropzz<span class="caret"></span></span></a>
-    <div class="links">
-      <a href="#ueber">Über mich</a>
-      <a href="#umschulung">Umschulung</a>
-      <a href="#projekte">Projekte</a>
-      <a href="#code">Code</a>
-      <a href="#kontakt">Kontakt</a>
+  <nav class="site-nav">
+    <div class="container">
+      <a class="brand mono" href="#top" aria-label="DropzZ, zum Anfang"><img src="img/logo.png" alt=""><span class="brand-name">dropzz<span class="caret"></span></span></a>
+      <div class="nav-links">
+        <a href="#ueber">Über mich</a>
+        <a href="#umschulung">Umschulung</a>
+        <a href="#projekte">Projekte</a>
+        <a href="#code">Code</a>
+        <a href="#kontakt">Kontakt</a>
+      </div>
+      <button class="palette-button" id="palette-button" type="button" aria-label="Befehlspalette öffnen"><i class="fa-solid fa-magnifying-glass"></i><span class="palette-button-label">Springen</span><kbd id="palette-shortcut">Strg K</kbd></button>
     </div>
-    <button class="kbtn" id="kbtn" type="button" aria-label="Befehlspalette öffnen"><i class="fa-solid fa-magnifying-glass"></i><span class="kl">Springen</span><kbd id="kkey">Strg K</kbd></button>
-  </div>
-</nav>
+  </nav>
 
-<header class="band hero" id="top">
-  <div class="wrap">
-    <div class="hi">
-      <h1 class="rv">Hi, ich bin Max.<span>Online kennt man mich als DropzZ.</span></h1>
-      <div class="side rv d12">
-        <p>27 Jahre alt, aus Gelsenkirchen und seit August 2026 in der Umschulung zum Fachinformatiker für Anwendungsentwicklung. Am liebsten baue ich Discord-Bots, Desktop-Apps, Spiele-Tools und alles, was Freunden den Alltag leichter macht.</p>
-        <div class="btns">
-          <a class="btn pri" href="#projekte"><i class="fa-solid fa-code"></i>Projekte ansehen</a>
-          <a class="btn" href="#code"><i class="fa-solid fa-file-code"></i>Code lesen</a>
-          <a class="btn" href="https://github.com/maxpazdzior" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i>GitHub</a>
+  <header class="section hero" id="top">
+    <div class="container">
+      <div class="hero-intro">
+        <h1 class="reveal">Hi, ich bin Max.<span>Online kennt man mich als DropzZ.</span></h1>
+        <div class="hero-side reveal delay-120">
+          <p>27 Jahre alt, aus Gelsenkirchen und seit August 2026 in der Umschulung zum Fachinformatiker für Anwendungsentwicklung. Am liebsten baue ich Discord-Bots, Desktop-Apps, Spiele-Tools und alles, was Freunden den Alltag leichter macht.</p>
+          <div class="button-row">
+            <a class="button button--primary" href="#projekte"><i class="fa-solid fa-code"></i>Projekte ansehen</a>
+            <a class="button" href="#code"><i class="fa-solid fa-file-code"></i>Code lesen</a>
+            <a class="button" href="https://github.com/maxpazdzior" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i>GitHub</a>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="ed rv d22">
-      <div class="tb mono">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <span class="tab act">dropzz.ts</span>
-        <span class="tab">projekte.json</span>
-      </div>
-      <div class="panes mono">
-        <div class="code" id="ecode" aria-label="Profil als Code"></div>
-        <div class="term" id="term">
-          <div class="th"><span>bash · ~/dropzz</span><span>tippen erlaubt</span></div>
-          <div id="tout" aria-live="polite"></div>
-          <label class="inl" id="inl"><span class="q">➜</span>&nbsp;<span class="k">~</span><input id="tin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal-Befehl eingeben"></label>
+      <div class="editor reveal delay-220">
+        <div class="editor-tabs mono">
+          <div class="window-dots"><i></i><i></i><i></i></div>
+          <span class="editor-tab is-active">dropzz.ts</span>
+          <span class="editor-tab">projekte.json</span>
+        </div>
+        <div class="editor-panes mono">
+          <div class="profile-code" id="profile-code" aria-label="Profil als Code"></div>
+          <div class="terminal" id="terminal">
+            <div class="terminal-head"><span>bash · ~/dropzz</span><span>tippen erlaubt</span></div>
+            <div id="terminal-output" aria-live="polite"></div>
+            <label class="terminal-input-line" id="terminal-input-line"><span class="prompt-arrow">➜</span>&nbsp;<span class="prompt-path">~</span><input id="terminal-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal-Befehl eingeben"></label>
+          </div>
+        </div>
+        <div class="editor-status mono">
+          <span><i class="fa-solid fa-code-branch"></i>main</span>
+          <span>TypeScript</span>
+          <span>UTF-8</span>
+          <span class="editor-status-position" id="cursor-position">Ln 1, Col 1</span>
         </div>
       </div>
-      <div class="sb mono">
-        <span><i class="fa-solid fa-code-branch"></i>main</span>
-        <span>TypeScript</span>
-        <span>UTF-8</span>
-        <span class="r" id="pos">Ln 1, Col 1</span>
+
+      <div class="stats">
+        <div class="stat reveal"><b class="counter gradient-text" data-count-to="5">5</b><span>größere Projekte, von Bot bis 3D-App</span></div>
+        <div class="stat reveal delay-80"><b class="counter gradient-text" data-count-to="20" data-count-suffix="+">20+</b><span>kleine Tools für den eigenen PC</span></div>
+        <div class="stat reveal delay-160"><b class="counter gradient-text" data-count-to="178">178</b><span>Leute auf drei Discord-Servern nutzen meinen Bot</span></div>
+        <div class="stat reveal delay-240"><b class="counter gradient-text" data-count-to="8" data-count-prefix="V">V8</b><span>So oft habe ich meinen PC-Cleaner neu gebaut</span></div>
       </div>
     </div>
+  </header>
 
-    <div class="stats">
-      <div class="st rv"><b class="num" data-to="5">5</b><span>größere Projekte, von Bot bis 3D-App</span></div>
-      <div class="st rv d8"><b class="num" data-to="20" data-suf="+">20+</b><span>kleine Tools für den eigenen PC</span></div>
-      <div class="st rv d16"><b class="num" data-to="178">178</b><span>Leute auf drei Discord-Servern nutzen meinen Bot</span></div>
-      <div class="st rv d24"><b class="num" data-to="8" data-pre="V">V8</b><span>So oft habe ich meinen PC-Cleaner neu gebaut</span></div>
-    </div>
-  </div>
-</header>
-
-<section class="band" id="ueber">
-  <div class="wrap">
-    <h2 class="rv">Über mich</h2>
-    <div class="two">
-      <div class="rv">
-        <p class="lead">Ich bin Max, im Netz DropzZ, 27 Jahre alt und komme aus Gelsenkirchen. Computer haben mich schon mit sechs Jahren gepackt. Viele Jahre war ich vor allem bei der Hardware zu Hause: schrauben, aufrüsten, Fehler suchen und Leuten helfen, wenn ihr PC mal wieder nicht wollte.</p>
-        <p class="lead">2021 habe ich angefangen, mich mit Code zu beschäftigen. Aus kleinen Skripten wurden eigene Tools, ein Discord-Bot mit Musik und Quiz, ein 3D-Spieleregal und eine verschlüsselte Vereins-App. Seit August 2026 mache ich daraus meinen Beruf, mit einer Umschulung zum Fachinformatiker für Anwendungsentwicklung.</p>
-      </div>
-      <dl class="facts rv d10">
-        <div><dt>Name</dt><dd>Max</dd></div>
-        <div><dt>Spitzname</dt><dd>DropzZ</dd></div>
-        <div><dt>Alter</dt><dd>27</dd></div>
-        <div><dt>Aus</dt><dd>Gelsenkirchen</dd></div>
-        <div><dt>Computer-Fan seit</dt><dd>ich 6 bin</dd></div>
-        <div><dt>Code seit</dt><dd>2021</dd></div>
-        <div><dt>Gerade</dt><dd>Umschulung Fachinformatiker AE</dd></div>
-        <div><dt>Lieblingssprache</dt><dd>Python</dd></div>
-      </dl>
-    </div>
-
-    <div class="hob">
-      <div class="hb rv"><i class="fa-solid fa-gamepad"></i><h3>Zocken</h3><p>Mit Freunden im Voice-Chat, am liebsten Rainbow Six Siege. Dazu gleich mehr.</p></div>
-      <div class="hb rv d8"><i class="fa-solid fa-puzzle-piece"></i><h3>Lego &amp; Rätsel</h3><p>Mit meiner Freundin Lego bauen, Rätsel lösen und viel Zeit zusammen verbringen. Wir sind seit September 2020 ein Paar, inzwischen seit über <span id="yrs">6</span> Jahren.</p></div>
-      <div class="hb rv d16"><i class="fa-solid fa-utensils"></i><h3>Backen &amp; Kochen</h3><p>Neue Rezepte ausprobieren, am liebsten zu zweit in der Küche.</p></div>
-      <div class="hb rv"><i class="fa-solid fa-dumbbell"></i><h3>Gym</h3><p>Der Ausgleich zu den vielen Stunden vor dem Bildschirm.</p></div>
-      <div class="hb rv d8"><i class="fa-solid fa-headphones"></i><h3>Musik</h3><p>Am liebsten Deutschrap, ganz vorne Gzuz. Eigentlich höre ich aber fast alles.</p></div>
-      <div class="hb rv d16"><i class="fa-solid fa-film"></i><h3>Filme</h3><p>Gemütliche Filmabende gehören bei uns einfach dazu.</p></div>
-    </div>
-
-    <div class="r6 rv">
-      <div>
-        <h3>Rainbow Six Siege</h3>
-        <p>Mein Spiel seit der Beta 2015. Ich spiele es auf PC und PlayStation, am liebsten im Team mit Freunden: Absprachen, Taktik und gemeinsam eine Lösung finden.</p>
-        <div class="r6s">
-          <div><b>PC &amp; PS</b><span>meine Plattformen</span></div>
-          <div><b>Champion</b><span>höchster Rang, auf Konsole</span></div>
-          <div><b>IQ &amp; Ela</b><span>Lieblings-Operator</span></div>
-          <div><b>2015</b><span>dabei seit der Beta</span></div>
+  <section class="section" id="ueber">
+    <div class="container">
+      <h2 class="reveal">Über mich</h2>
+      <div class="about-grid">
+        <div class="reveal">
+          <p class="lead">Ich bin Max, im Netz DropzZ, 27 Jahre alt und komme aus Gelsenkirchen. Computer haben mich schon mit sechs Jahren gepackt. Viele Jahre war ich vor allem bei der Hardware zu Hause: schrauben, aufrüsten, Fehler suchen und Leuten helfen, wenn ihr PC mal wieder nicht wollte.</p>
+          <p class="lead">2021 habe ich angefangen, mich mit Code zu beschäftigen. Aus kleinen Skripten wurden eigene Tools, ein Discord-Bot mit Musik und Quiz, ein 3D-Spieleregal und eine verschlüsselte Vereins-App. Seit August 2026 mache ich daraus meinen Beruf, mit einer Umschulung zum Fachinformatiker für Anwendungsentwicklung.</p>
         </div>
+        <dl class="facts reveal delay-100">
+          <div><dt>Name</dt><dd>Max</dd></div>
+          <div><dt>Spitzname</dt><dd>DropzZ</dd></div>
+          <div><dt>Alter</dt><dd>27</dd></div>
+          <div><dt>Aus</dt><dd>Gelsenkirchen</dd></div>
+          <div><dt>Computer-Fan seit</dt><dd>ich 6 bin</dd></div>
+          <div><dt>Code seit</dt><dd>2021</dd></div>
+          <div><dt>Gerade</dt><dd>Umschulung Fachinformatiker AE</dd></div>
+          <div><dt>Lieblingssprache</dt><dd>Python</dd></div>
+        </dl>
       </div>
-      <button class="shot" type="button" data-g="gl" data-i="2" aria-label="Rainbow Six Siege in der Game Library ansehen"><img src="img/gl-r6.jpg" alt="Rainbow Six Siege in der Game Library mit Spielzeit und Beschreibung" loading="lazy" width="1600" height="900"><span class="nb"><i class="fa-solid fa-gamepad"></i>In meiner Game Library</span></button>
-    </div>
-  </div>
-</section>
 
-<section class="band alt" id="umschulung">
-  <div class="wrap">
-    <h2 class="rv">Umschulung zum Fachinformatiker</h2>
-    <p class="lead rv sub">Beim IBB, dem Institut für berufliche Bildung. Fachrichtung Anwendungsentwicklung: Software planen, programmieren, testen und so übergeben, dass andere damit arbeiten können.</p>
-    <ol class="track" id="track">
-      <li class="rv" data-d="2026-08-03"><em>03.08.2026</em><b>Start</b><span>Los ging's beim IBB mit Python, SQL, HTML und Datenbanken.</span></li>
-      <li class="rv d8" data-d="2027-08-01"><em>ab August 2027</em><b>Praktikum</b><span>Sechs Monate im Betrieb. Wo genau, steht noch nicht fest.</span></li>
-      <li class="rv d16" data-d="2027-09-29"><em>29.09.2027</em><b>Abschlussprüfung Teil 1</b><span>Die erste Prüfung bei der IHK, mitten im Praktikum.</span></li>
-      <li class="rv d24" data-d="2028-07-31"><em>Juli 2028</em><b>Abschluss</b><span>Ende der Umschulung, danach Fachinformatiker für Anwendungsentwicklung.</span></li>
-    </ol>
-    <div class="prog rv">
-      <div class="pc"><b id="pDay">–</b><span id="pDayL">Tag der Umschulung</span></div>
-      <div class="pc"><b id="pPct">–</b><span>geschafft</span><div class="pbar"><i id="pBar"></i></div></div>
-      <div class="pc"><b id="pAp">–</b><span id="pApL">Tage bis zur ersten IHK-Prüfung</span></div>
-    </div>
-    <div class="learn">
-      <div class="rv">
-        <h3>Gerade im Unterricht</h3>
-        <div class="chips">
-          <span class="chip"><i class="fa-brands fa-python"></i>Python</span>
-          <span class="chip"><i class="fa-solid fa-database"></i>SQL</span>
-          <span class="chip"><i class="fa-solid fa-server"></i>MariaDB</span>
-          <span class="chip"><i class="fa-solid fa-table"></i>phpMyAdmin</span>
-          <span class="chip"><i class="fa-brands fa-php"></i>PHP</span>
-          <span class="chip"><i class="fa-brands fa-html5"></i>HTML</span>
-        </div>
+      <div class="hobbies">
+        <div class="hobby reveal"><i class="fa-solid fa-gamepad"></i><h3>Zocken</h3><p>Mit Freunden im Voice-Chat, am liebsten Rainbow Six Siege. Dazu gleich mehr.</p></div>
+        <div class="hobby reveal delay-80"><i class="fa-solid fa-puzzle-piece"></i><h3>Lego &amp; Rätsel</h3><p>Mit meiner Freundin Lego bauen, Rätsel lösen und viel Zeit zusammen verbringen. Wir sind seit September 2020 ein Paar, inzwischen seit über <span id="years-together">6</span> Jahren.</p></div>
+        <div class="hobby reveal delay-160"><i class="fa-solid fa-utensils"></i><h3>Backen &amp; Kochen</h3><p>Neue Rezepte ausprobieren, am liebsten zu zweit in der Küche.</p></div>
+        <div class="hobby reveal"><i class="fa-solid fa-dumbbell"></i><h3>Gym</h3><p>Der Ausgleich zu den vielen Stunden vor dem Bildschirm.</p></div>
+        <div class="hobby reveal delay-80"><i class="fa-solid fa-headphones"></i><h3>Musik</h3><p>Am liebsten Deutschrap, ganz vorne Gzuz. Eigentlich höre ich aber fast alles.</p></div>
+        <div class="hobby reveal delay-160"><i class="fa-solid fa-film"></i><h3>Filme</h3><p>Gemütliche Filmabende gehören bei uns einfach dazu.</p></div>
       </div>
-      <div class="rv d10">
-        <h3>In eigenen Projekten</h3>
-        <div class="chips">
-          <span class="chip"><i class="fa-brands fa-js"></i>TypeScript &amp; JavaScript</span>
-          <span class="chip"><i class="fa-brands fa-react"></i>React</span>
-          <span class="chip"><i class="fa-brands fa-rust"></i>Rust &amp; Tauri</span>
-          <span class="chip"><i class="fa-solid fa-cube"></i>Godot &amp; GDScript</span>
-          <span class="chip"><i class="fa-solid fa-database"></i>SQLite</span>
-          <span class="chip"><i class="fa-brands fa-discord"></i>discord.py</span>
-          <span class="chip"><i class="fa-brands fa-git-alt"></i>Git</span>
-        </div>
-      </div>
-    </div>
-    <div class="lek" id="lek">
-      <div class="lekh rv">
-        <h3>LEK-Tracker</h3>
-        <p>Meine Lernerfolgskontrollen beim IBB: was geschrieben ist, wie es lief und was als Nächstes ansteht.</p>
-      </div>
-      <div class="lsum rv" id="lsum"></div>
-      <ol class="llist rv" id="llist"></ol>
-    </div>
-    <div class="goal rv"><i class="fa-solid fa-flag-checkered"></i><p><b>Mein Ziel danach:</b> Backend-Entwicklung. Datenbanken, Schnittstellen und alles, was hinter einer App passiert, damit vorne alles läuft.</p></div>
-  </div>
-</section>
 
-<section class="band" id="projekte">
-  <div class="wrap">
-    <div class="head">
-      <div><h2 class="rv">Projekte</h2><p class="lead rv">Dinge, die ich gebaut habe und die tatsächlich benutzt werden.</p></div>
-      <div class="filters rv" role="group" aria-label="Projekte filtern">
-        <button class="fb on" type="button" data-f="alle">Alle</button>
-        <button class="fb" type="button" data-f="python">Python</button>
-        <button class="fb" type="button" data-f="web">Web &amp; JS</button>
-        <button class="fb" type="button" data-f="rust">Rust</button>
-        <button class="fb" type="button" data-f="godot">Godot</button>
-      </div>
-    </div>
-    <div class="pg" id="pg">
-      <article class="card big rv" data-t="python">
+      <div class="game-feature reveal">
         <div>
-          <div class="ph"><i class="fa-brands fa-discord"></i><span class="path mono">~/projekte/discord</span></div>
-          <h3>DropzZ Bot</h3>
-          <p>Mein eigener Discord-Bot mit Desktop-App zum Steuern. Er spielt Musik mit Warteschlange, Playlists, Filtern und Songtexten, verschiebt Leute zwischen Sprachkanälen, räumt Chats auf, erinnert an Termine und hostet das Musik-Quiz DropzZster.</p>
-          <div class="mini"><div><b>41</b><span>Befehle</span></div><div><b>3</b><span>Server</span></div><div><b>178</b><span>Mitglieder</span></div></div>
-          <div class="kcs mono"><span title="Song oder Playlist abspielen">/play</span><span title="Warteschlange speichern">/playlist save</span><span title="Songtext zum aktuellen Lied">/lyrics</span><span title="Musik-Quiz starten">/dropzzster</span><span title="Ganzen Sprachkanal verschieben">/move alle</span><span title="Später an etwas erinnern">/erinnerung</span></div>
-          <div class="cf"><div class="tags"><span>Python</span><span>discord.py</span><span>yt-dlp</span><span>Tkinter</span></div></div>
+          <h3>Rainbow Six Siege</h3>
+          <p>Mein Spiel seit der Beta 2015. Ich spiele es auf PC und PlayStation, am liebsten im Team mit Freunden: Absprachen, Taktik und gemeinsam eine Lösung finden.</p>
+          <div class="game-stats">
+            <div><b>PC &amp; PS</b><span>meine Plattformen</span></div>
+            <div><b>Champion</b><span>höchster Rang, auf Konsole</span></div>
+            <div><b>IQ &amp; Ela</b><span>Lieblings-Operator</span></div>
+            <div><b>2015</b><span>dabei seit der Beta</span></div>
+          </div>
         </div>
-        <button class="shot" type="button" data-g="bot" aria-label="Screenshots vom DropzZ Bot ansehen"><img src="img/bot-start.jpg" alt="Desktop-App des DropzZ Bots mit Songsuche und zuletzt gespielten Titeln" loading="lazy" width="1277" height="810"><span class="nb"><i class="fa-regular fa-images"></i>2 Bilder</span></button>
-      </article>
-      <article class="card big rev rv" data-t="godot">
-        <button class="shot" type="button" data-g="gl" aria-label="Screenshots der Game Library ansehen"><img src="img/gl-desk.jpg" alt="3D-Gaming-Zimmer der Game Library mit Schreibtisch, Synthwave-Monitor und RGB-PC" loading="lazy" width="1600" height="896"><span class="nb"><i class="fa-regular fa-images"></i>5 Bilder</span></button>
-        <div>
-          <div class="ph"><i class="fa-solid fa-vr-cardboard"></i><span class="path mono">~/projekte/game-library</span></div>
-          <h3>Game Library</h3>
-          <p>Findet alle installierten Spiele auf dem PC, egal ob Steam, Epic, Xbox, GOG, Ubisoft, EA oder Riot, und stellt sie als Spielhüllen ins Regal eines 3D-Gaming-Zimmers. Anklicken holt das Spiel aus dem Regal, mit Cover, Spielzeit und Beschreibung. Umdrehen zeigt die Rückseite, „Spielen“ startet es direkt.</p>
-          <div class="cf"><div class="tags"><span>Godot 4</span><span>GDScript</span><span>Shader</span></div><button class="see" type="button" data-snip="vdf">Code ansehen<i class="fa-solid fa-arrow-right"></i></button></div>
-        </div>
-      </article>
-      <article class="card big rv" data-t="rust web">
-        <div>
-          <div class="ph"><i class="fa-solid fa-people-group"></i><span class="path mono">~/projekte/retalhos</span></div>
-          <h3>Retalhos de Portugal</h3>
-          <p>Vereinsverwaltung für eine portugiesische Folkloregruppe in Hamburg: Tänzer, Termine, Anwesenheit, Auswertungen, Proben-Musik mit Tempo-Regler, Formationen auf einer gezeichneten Bühne und druckfertige Trainingspläne. Läuft komplett offline, alle Daten sind verschlüsselt und werden automatisch gesichert.</p>
-          <div class="cf"><div class="tags"><span>Tauri 2</span><span>Rust</span><span>React</span><span>SQLite</span></div><button class="see" type="button" data-snip="vault">Code ansehen<i class="fa-solid fa-arrow-right"></i></button></div>
-        </div>
-        <button class="shot" type="button" data-g="rt" aria-label="Screenshots von Retalhos de Portugal ansehen"><img src="img/rt-home.jpg" alt="Übersicht der Vereins-App mit nächster Probe und Anwesenheits-Auswertung" loading="lazy" width="1600" height="725"><span class="nb"><i class="fa-regular fa-images"></i>5 Bilder</span></button>
-      </article>
-      <article class="card rv" data-t="python">
-        <div class="ph"><i class="fa-solid fa-cubes"></i><span class="path mono">~/projekte/minecraft-server</span></div>
-        <h3>Minecraft Server Control</h3>
-        <p>Desktop-Verwaltung für Minecraft-Java-Server: installiert Vanilla, Paper, Fabric, Forge und NeoForge oder ganze CurseForge-Serverpacks, mit Konsole, Einstellungen, Mods und Backups.</p>
-        <div class="cf"><div class="tags"><span>Python</span><span>Inno Setup</span></div><button class="see" type="button" data-snip="paper">Code ansehen<i class="fa-solid fa-arrow-right"></i></button></div>
-      </article>
-      <article class="card rv d8" data-t="python">
-        <div class="ph"><i class="fa-solid fa-music"></i><span class="path mono">~/projekte/discord/dropzzster</span></div>
-        <h3>DropzZster</h3>
-        <p>Ein Musik-Ratespiel direkt im Discord: Songs anhören und an der richtigen Stelle der Zeitleiste einordnen. Die Karten mit Album-Covern erzeugt der Bot live als Bild, jedes Jahrzehnt in seiner eigenen Farbe.</p>
-        <div class="cf"><div class="tags"><span>Python</span><span>Pillow</span><span>iTunes API</span></div><button class="see" type="button" data-snip="cards">Code ansehen<i class="fa-solid fa-arrow-right"></i></button></div>
-      </article>
+        <button class="screenshot" type="button" data-gallery="gameLibrary" data-gallery-index="2" aria-label="Rainbow Six Siege in der Game Library ansehen"><img src="img/gl-r6.jpg" alt="Rainbow Six Siege in der Game Library mit Spielzeit und Beschreibung" loading="lazy" width="1600" height="900"><span class="screenshot-badge"><i class="fa-solid fa-gamepad"></i>In meiner Game Library</span></button>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="band alt" id="code">
-  <div class="wrap">
-    <h2 class="rv">Code-Schnipsel</h2>
-    <p class="lead rv sub">Ein paar echte Stellen aus meinen Projekten, jeweils mit einer kurzen Erklärung, was sie tun und warum ich sie so gelöst habe.</p>
-    <div class="ed snip rv">
-      <div class="stabs" id="stabs" role="tablist" aria-label="Code-Dateien"></div>
-      <div class="sbody">
-        <div class="scode" id="scode"><div class="gut" id="gut"></div><pre><code id="scc"></code></pre></div>
-        <div class="sinfo" id="sinfo">
-          <div id="sdesc"></div>
-          <div class="sctl">
-            <span class="cnt mono" id="scnt">1 / 4</span>
-            <button class="ib" id="sprev" type="button" aria-label="Vorheriger Schnipsel"><i class="fa-solid fa-arrow-left"></i></button>
-            <button class="ib" id="snext" type="button" aria-label="Nächster Schnipsel"><i class="fa-solid fa-arrow-right"></i></button>
-            <button class="ib" id="scopy" type="button"><i class="fa-regular fa-copy"></i>Kopieren</button>
+  <section class="section section--alt" id="umschulung">
+    <div class="container">
+      <h2 class="reveal">Umschulung zum Fachinformatiker</h2>
+      <p class="lead section-lead reveal">Beim IBB, dem Institut für berufliche Bildung. Fachrichtung Anwendungsentwicklung: Software planen, programmieren, testen und so übergeben, dass andere damit arbeiten können.</p>
+      <ol class="timeline" id="timeline">
+        <li class="reveal" data-date="2026-08-03" data-milestone="start"><em>03.08.2026</em><b>Start</b><span>Los ging's beim IBB mit Python, SQL, HTML und Datenbanken.</span></li>
+        <li class="reveal delay-80" data-date="2027-08-01"><em>ab August 2027</em><b>Praktikum</b><span>Sechs Monate im Betrieb. Wo genau, steht noch nicht fest.</span></li>
+        <li class="reveal delay-160" data-date="2027-09-29" data-milestone="exam"><em>29.09.2027</em><b>Abschlussprüfung Teil 1</b><span>Die erste Prüfung bei der IHK, mitten im Praktikum.</span></li>
+        <li class="reveal delay-240" data-date="2028-07-31" data-milestone="end"><em>31.07.2028</em><b>Abschluss</b><span>Mein letzter Schultag. Danach bin ich Fachinformatiker für Anwendungsentwicklung.</span></li>
+      </ol>
+      <div class="progress-cards reveal">
+        <div class="metric"><b id="progress-day">–</b><span id="progress-day-label">Tag der Umschulung</span></div>
+        <div class="metric"><b id="progress-percent">–</b><span>geschafft</span><div class="progress-bar"><i id="progress-bar-fill"></i></div></div>
+        <div class="metric"><b id="progress-exam">–</b><span id="progress-exam-label">Tage bis zur ersten IHK-Prüfung</span></div>
+      </div>
+      <div class="skills-grid">
+        <div class="reveal">
+          <h3>Gerade im Unterricht</h3>
+          <div class="chips">
+            <span class="chip"><i class="fa-brands fa-python"></i>Python</span>
+            <span class="chip"><i class="fa-solid fa-database"></i>SQL</span>
+            <span class="chip"><i class="fa-solid fa-server"></i>MariaDB</span>
+            <span class="chip"><i class="fa-solid fa-table"></i>phpMyAdmin</span>
+            <span class="chip"><i class="fa-brands fa-php"></i>PHP</span>
+            <span class="chip"><i class="fa-brands fa-html5"></i>HTML</span>
+          </div>
+        </div>
+        <div class="reveal delay-100">
+          <h3>In eigenen Projekten</h3>
+          <div class="chips">
+            <span class="chip"><i class="fa-brands fa-js"></i>TypeScript &amp; JavaScript</span>
+            <span class="chip"><i class="fa-brands fa-react"></i>React</span>
+            <span class="chip"><i class="fa-brands fa-rust"></i>Rust &amp; Tauri</span>
+            <span class="chip"><i class="fa-solid fa-cube"></i>Godot &amp; GDScript</span>
+            <span class="chip"><i class="fa-solid fa-database"></i>SQLite</span>
+            <span class="chip"><i class="fa-brands fa-discord"></i>discord.py</span>
+            <span class="chip"><i class="fa-brands fa-git-alt"></i>Git</span>
+          </div>
+        </div>
+      </div>
+      <div class="lek" id="lek">
+        <div class="lek-head reveal">
+          <h3>LEK-Tracker</h3>
+          <p>Meine Lernerfolgskontrollen beim IBB: was geschrieben ist, wie es lief und was als Nächstes ansteht.</p>
+        </div>
+        <div class="lek-summary reveal" id="lek-summary"></div>
+        <ol class="lek-list reveal" id="lek-list"></ol>
+      </div>
+      <div class="goal reveal"><i class="fa-solid fa-flag-checkered"></i><p><b>Mein Ziel danach:</b> Backend-Entwicklung. Datenbanken, Schnittstellen und alles, was hinter einer App passiert, damit vorne alles läuft.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="projekte">
+    <div class="container">
+      <div class="section-head">
+        <div><h2 class="reveal">Projekte</h2><p class="lead reveal">Dinge, die ich gebaut habe und die tatsächlich benutzt werden.</p></div>
+        <div class="filters reveal" role="group" aria-label="Projekte filtern">
+          <button class="filter-button is-active" type="button" data-filter="alle">Alle</button>
+          <button class="filter-button" type="button" data-filter="python">Python</button>
+          <button class="filter-button" type="button" data-filter="web">Web &amp; JS</button>
+          <button class="filter-button" type="button" data-filter="rust">Rust</button>
+          <button class="filter-button" type="button" data-filter="godot">Godot</button>
+        </div>
+      </div>
+      <div class="project-grid" id="project-grid">
+        <article class="project-card project-card--featured reveal" data-tags="python">
+          <div>
+            <div class="project-head"><i class="fa-brands fa-discord"></i><span class="project-path mono">~/projekte/discord</span></div>
+            <h3>DropzZ Bot</h3>
+            <p>Mein eigener Discord-Bot mit Desktop-App zum Steuern. Er spielt Musik mit Warteschlange, Playlists, Filtern und Songtexten, verschiebt Leute zwischen Sprachkanälen, räumt Chats auf, erinnert an Termine und hostet das Musik-Quiz DropzZster.</p>
+            <div class="project-stats"><div><b>41</b><span>Befehle</span></div><div><b>3</b><span>Server</span></div><div><b>178</b><span>Mitglieder</span></div></div>
+            <div class="command-chips mono"><span title="Song oder Playlist abspielen">/play</span><span title="Warteschlange speichern">/playlist save</span><span title="Songtext zum aktuellen Lied">/lyrics</span><span title="Musik-Quiz starten">/dropzzster</span><span title="Ganzen Sprachkanal verschieben">/move alle</span><span title="Später an etwas erinnern">/erinnerung</span></div>
+            <div class="project-footer"><div class="tags"><span>Python</span><span>discord.py</span><span>yt-dlp</span><span>Tkinter</span></div></div>
+          </div>
+          <button class="screenshot" type="button" data-gallery="bot" aria-label="Screenshots vom DropzZ Bot ansehen"><img src="img/bot-start.jpg" alt="Desktop-App des DropzZ Bots mit Songsuche und zuletzt gespielten Titeln" loading="lazy" width="1277" height="810"><span class="screenshot-badge"><i class="fa-regular fa-images"></i>2 Bilder</span></button>
+        </article>
+        <article class="project-card project-card--featured project-card--reversed reveal" data-tags="godot">
+          <button class="screenshot" type="button" data-gallery="gameLibrary" aria-label="Screenshots der Game Library ansehen"><img src="img/gl-desk.jpg" alt="3D-Gaming-Zimmer der Game Library mit Schreibtisch, Synthwave-Monitor und RGB-PC" loading="lazy" width="1600" height="896"><span class="screenshot-badge"><i class="fa-regular fa-images"></i>5 Bilder</span></button>
+          <div>
+            <div class="project-head"><i class="fa-solid fa-vr-cardboard"></i><span class="project-path mono">~/projekte/game-library</span></div>
+            <h3>Game Library</h3>
+            <p>Findet alle installierten Spiele auf dem PC, egal ob Steam, Epic, Xbox, GOG, Ubisoft, EA oder Riot, und stellt sie als Spielhüllen ins Regal eines 3D-Gaming-Zimmers. Anklicken holt das Spiel aus dem Regal, mit Cover, Spielzeit und Beschreibung. Umdrehen zeigt die Rückseite, „Spielen“ startet es direkt.</p>
+            <div class="project-footer"><div class="tags"><span>Godot 4</span><span>GDScript</span><span>Shader</span></div><button class="code-link" type="button" data-snippet="vdf">Code ansehen<i class="fa-solid fa-arrow-right"></i></button></div>
+          </div>
+        </article>
+        <article class="project-card project-card--featured reveal" data-tags="rust web">
+          <div>
+            <div class="project-head"><i class="fa-solid fa-people-group"></i><span class="project-path mono">~/projekte/retalhos</span></div>
+            <h3>Retalhos de Portugal</h3>
+            <p>Vereinsverwaltung für eine portugiesische Folkloregruppe in Hamburg: Tänzer, Termine, Anwesenheit, Auswertungen, Proben-Musik mit Tempo-Regler, Formationen auf einer gezeichneten Bühne und druckfertige Trainingspläne. Läuft komplett offline, alle Daten sind verschlüsselt und werden automatisch gesichert.</p>
+            <div class="project-footer"><div class="tags"><span>Tauri 2</span><span>Rust</span><span>React</span><span>SQLite</span></div><button class="code-link" type="button" data-snippet="vault">Code ansehen<i class="fa-solid fa-arrow-right"></i></button></div>
+          </div>
+          <button class="screenshot" type="button" data-gallery="retalhos" aria-label="Screenshots von Retalhos de Portugal ansehen"><img src="img/rt-home.jpg" alt="Übersicht der Vereins-App mit nächster Probe und Anwesenheits-Auswertung" loading="lazy" width="1600" height="725"><span class="screenshot-badge"><i class="fa-regular fa-images"></i>5 Bilder</span></button>
+        </article>
+        <article class="project-card reveal" data-tags="python">
+          <div class="project-head"><i class="fa-solid fa-cubes"></i><span class="project-path mono">~/projekte/minecraft-server</span></div>
+          <h3>Minecraft Server Control</h3>
+          <p>Desktop-Verwaltung für Minecraft-Java-Server: installiert Vanilla, Paper, Fabric, Forge und NeoForge oder ganze CurseForge-Serverpacks, mit Konsole, Einstellungen, Mods und Backups.</p>
+          <div class="project-footer"><div class="tags"><span>Python</span><span>Inno Setup</span></div><button class="code-link" type="button" data-snippet="paper">Code ansehen<i class="fa-solid fa-arrow-right"></i></button></div>
+        </article>
+        <article class="project-card reveal delay-80" data-tags="python">
+          <div class="project-head"><i class="fa-solid fa-music"></i><span class="project-path mono">~/projekte/discord/dropzzster</span></div>
+          <h3>DropzZster</h3>
+          <p>Ein Musik-Ratespiel direkt im Discord: Songs anhören und an der richtigen Stelle der Zeitleiste einordnen. Die Karten mit Album-Covern erzeugt der Bot live als Bild, jedes Jahrzehnt in seiner eigenen Farbe.</p>
+          <div class="project-footer"><div class="tags"><span>Python</span><span>Pillow</span><span>iTunes API</span></div><button class="code-link" type="button" data-snippet="cards">Code ansehen<i class="fa-solid fa-arrow-right"></i></button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="code">
+    <div class="container">
+      <h2 class="reveal">Code-Schnipsel</h2>
+      <p class="lead section-lead reveal">Ein paar echte Stellen aus meinen Projekten, jeweils mit einer kurzen Erklärung, was sie tun und warum ich sie so gelöst habe.</p>
+      <div class="editor snippet-viewer reveal">
+        <div class="snippet-tabs" id="snippet-tabs" role="tablist" aria-label="Code-Dateien"></div>
+        <div class="snippet-body">
+          <div class="snippet-code" id="snippet-code"><div class="snippet-gutter" id="snippet-gutter"></div><pre><code id="snippet-source"></code></pre></div>
+          <div class="snippet-info">
+            <div id="snippet-description"></div>
+            <div class="snippet-controls">
+              <span class="snippet-counter mono" id="snippet-counter">1 / 4</span>
+              <button class="icon-button" id="snippet-previous" type="button" aria-label="Vorheriger Schnipsel"><i class="fa-solid fa-arrow-left"></i></button>
+              <button class="icon-button" id="snippet-next" type="button" aria-label="Nächster Schnipsel"><i class="fa-solid fa-arrow-right"></i></button>
+              <button class="icon-button" id="snippet-copy" type="button"><i class="fa-regular fa-copy"></i>Kopieren</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="band" id="tools">
-  <div class="wrap">
-    <h2 class="rv">Werkzeugkiste</h2>
-    <p class="lead rv sub">Neben den großen Projekten sind über die Jahre viele kleine Programme entstanden, meistens weil mich etwas am PC genervt hat.</p>
-    <div class="tools rv">
-      <div class="tl"><i class="fa-solid fa-broom"></i><b>Cleaner<span>Räumt temporäre Dateien und Caches auf</span></b><em>v8</em></div>
-      <div class="tl"><i class="fa-brands fa-youtube"></i><b>YT Downloader<span>Videos und Musik herunterladen</span></b><em>v5</em></div>
-      <div class="tl"><i class="fa-solid fa-file-audio"></i><b>MP3-Konverter<span>Dateien in MP3 umwandeln</span></b><em>v1</em></div>
-      <div class="tl"><i class="fa-solid fa-qrcode"></i><b>QR-Tools<span>QR-Codes scannen und erstellen</span></b><em>2 Tools</em></div>
-      <div class="tl"><i class="fa-solid fa-language"></i><b>Übersetzer<span>Texte schnell übersetzen</span></b><em>v1</em></div>
-      <div class="tl"><i class="fa-solid fa-microphone-lines"></i><b>Lyrics<span>Songtexte finden</span></b><em>v1</em></div>
-      <div class="tl"><i class="fa-solid fa-shapes"></i><b>Tetris<span>Der Klassiker, selbst nachgebaut</span></b><em>v1</em></div>
-      <div class="tl"><i class="fa-solid fa-floppy-disk"></i><b>Sims 4 Backup<span>Spielstände sichern</span></b><em>v2</em></div>
-      <div class="tl"><i class="fa-solid fa-link"></i><b>Link Shortener<span>Lange Links kürzen</span></b><em>v1</em></div>
-      <div class="tl"><i class="fa-solid fa-key"></i><b>Passwort-Generator<span>Sichere Passwörter im Browser erzeugen</span></b><em>HTML</em></div>
-      <div class="tl"><i class="fa-solid fa-computer-mouse"></i><b>AutoClicker<span>Automatisch klicken, Start und Stopp per Hotkey</span></b><em>Qt</em></div>
-      <div class="tl"><i class="fa-solid fa-puzzle-piece"></i><b>Website Cheats<span>Browser-Erweiterung für Singleplayer-Browserspiele</span></b><em>Chrome</em></div>
-    </div>
-  </div>
-</section>
-
-<section class="band alt" id="kontakt">
-  <div class="wrap">
-    <h2 class="rv">Lass uns connecten.</h2>
-    <p class="lead rv sub">Am schnellsten erreichst du mich auf Discord, oder du kommst direkt auf meinen Server. Zum Zocken findest du mich auf Steam und Twitch.</p>
-    <div class="cg">
-      <div class="lk rv lk-discord">
-        <i class="b fa-brands fa-discord"></i>
-        <div><small>Discord</small><strong class="mono">vdropzz</strong><p class="lkp">Mein Server dreht sich um Gaming und Programmieren, mit eigenem Changelog-Kanal für meine Programme.</p></div>
-        <div class="lkb"><button class="copy" id="copy" type="button"><i class="fa-regular fa-copy"></i>Name kopieren</button><a class="copy" href="https://discord.gg/6SBat4xr5S" target="_blank" rel="noopener"><i class="fa-solid fa-right-to-bracket"></i>Server beitreten</a></div>
+  <section class="section" id="tools">
+    <div class="container">
+      <h2 class="reveal">Werkzeugkiste</h2>
+      <p class="lead section-lead reveal">Neben den großen Projekten sind über die Jahre viele kleine Programme entstanden, meistens weil mich etwas am PC genervt hat.</p>
+      <div class="toolbox reveal">
+        <div class="tool"><i class="fa-solid fa-broom"></i><b>Cleaner<span>Räumt temporäre Dateien und Caches auf</span></b><em>v8</em></div>
+        <div class="tool"><i class="fa-brands fa-youtube"></i><b>YT Downloader<span>Videos und Musik herunterladen</span></b><em>v5</em></div>
+        <div class="tool"><i class="fa-solid fa-file-audio"></i><b>MP3-Konverter<span>Dateien in MP3 umwandeln</span></b><em>v1</em></div>
+        <div class="tool"><i class="fa-solid fa-qrcode"></i><b>QR-Tools<span>QR-Codes scannen und erstellen</span></b><em>2 Tools</em></div>
+        <div class="tool"><i class="fa-solid fa-language"></i><b>Übersetzer<span>Texte schnell übersetzen</span></b><em>v1</em></div>
+        <div class="tool"><i class="fa-solid fa-microphone-lines"></i><b>Lyrics<span>Songtexte finden</span></b><em>v1</em></div>
+        <div class="tool"><i class="fa-solid fa-shapes"></i><b>Tetris<span>Der Klassiker, selbst nachgebaut</span></b><em>v1</em></div>
+        <div class="tool"><i class="fa-solid fa-floppy-disk"></i><b>Sims 4 Backup<span>Spielstände sichern</span></b><em>v2</em></div>
+        <div class="tool"><i class="fa-solid fa-link"></i><b>Link Shortener<span>Lange Links kürzen</span></b><em>v1</em></div>
+        <div class="tool"><i class="fa-solid fa-key"></i><b>Passwort-Generator<span>Sichere Passwörter im Browser erzeugen</span></b><em>HTML</em></div>
+        <div class="tool"><i class="fa-solid fa-computer-mouse"></i><b>AutoClicker<span>Automatisch klicken, Start und Stopp per Hotkey</span></b><em>Qt</em></div>
+        <div class="tool"><i class="fa-solid fa-puzzle-piece"></i><b>Website Cheats<span>Browser-Erweiterung für Singleplayer-Browserspiele</span></b><em>Chrome</em></div>
       </div>
-      <a class="lk rv lk-github d8" href="https://github.com/maxpazdzior" target="_blank" rel="noopener">
-        <i class="b fa-brands fa-github"></i><i class="arr fa-solid fa-arrow-up-right-from-square"></i>
-        <div><small>GitHub</small><strong class="mono">maxpazdzior</strong></div>
-      </a>
-      <a class="lk rv lk-linkedin d16" href="https://www.linkedin.com/in/max-pazdzior/" target="_blank" rel="noopener">
-        <i class="b fa-brands fa-linkedin"></i><i class="arr fa-solid fa-arrow-up-right-from-square"></i>
-        <div><small>LinkedIn</small><strong class="mono">max-pazdzior</strong></div>
-      </a>
-      <a class="lk rv lk-instagram" href="https://www.instagram.com/vdropzz/" target="_blank" rel="noopener">
-        <i class="b fa-brands fa-instagram"></i><i class="arr fa-solid fa-arrow-up-right-from-square"></i>
-        <div><small>Instagram</small><strong class="mono">@vdropzz</strong></div>
-      </a>
-      <a class="lk rv lk-spotify d8" href="https://open.spotify.com/user/rs_dropzz" target="_blank" rel="noopener">
-        <i class="b fa-brands fa-spotify"></i><i class="arr fa-solid fa-arrow-up-right-from-square"></i>
-        <div><small>Spotify</small><strong class="mono">rs_dropzz</strong></div>
-      </a>
-      <a class="lk rv lk-twitch d16" href="https://www.twitch.tv/therealdropzz" target="_blank" rel="noopener">
-        <i class="b fa-brands fa-twitch"></i><i class="arr fa-solid fa-arrow-up-right-from-square"></i>
-        <div><small>Twitch · ab und zu live</small><strong class="mono">therealdropzz</strong></div>
-      </a>
-      <a class="lk rv lk-steam d24" href="https://steamcommunity.com/id/therealdropzz/" target="_blank" rel="noopener">
-        <i class="b fa-brands fa-steam"></i><i class="arr fa-solid fa-arrow-up-right-from-square"></i>
-        <div><small>Steam</small><strong class="mono">therealdropzz</strong></div>
-      </a>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="kontakt">
+    <div class="container">
+      <h2 class="reveal">Lass uns connecten.</h2>
+      <p class="lead section-lead reveal">Am schnellsten erreichst du mich auf Discord, oder du kommst direkt auf meinen Server. Zum Zocken findest du mich auf Steam und Twitch.</p>
+      <div class="contact-grid">
+        <div class="contact-card contact-card--discord reveal">
+          <i class="contact-icon fa-brands fa-discord"></i>
+          <div><small>Discord</small><strong class="mono">vdropzz</strong><p class="contact-text">Mein Server dreht sich um Gaming und Programmieren, mit eigenem Changelog-Kanal für meine Programme.</p></div>
+          <div class="contact-actions"><button class="contact-action" id="copy-discord" type="button"><i class="fa-regular fa-copy"></i>Name kopieren</button><a class="contact-action" href="https://discord.gg/6SBat4xr5S" target="_blank" rel="noopener"><i class="fa-solid fa-right-to-bracket"></i>Server beitreten</a></div>
+        </div>
+        <a class="contact-card contact-card--github reveal delay-80" href="https://github.com/maxpazdzior" target="_blank" rel="noopener">
+          <i class="contact-icon fa-brands fa-github"></i><i class="contact-arrow fa-solid fa-arrow-up-right-from-square"></i>
+          <div><small>GitHub</small><strong class="mono">maxpazdzior</strong></div>
+        </a>
+        <a class="contact-card contact-card--linkedin reveal delay-160" href="https://www.linkedin.com/in/max-pazdzior/" target="_blank" rel="noopener">
+          <i class="contact-icon fa-brands fa-linkedin"></i><i class="contact-arrow fa-solid fa-arrow-up-right-from-square"></i>
+          <div><small>LinkedIn</small><strong class="mono">max-pazdzior</strong></div>
+        </a>
+        <a class="contact-card contact-card--instagram reveal" href="https://www.instagram.com/vdropzz/" target="_blank" rel="noopener">
+          <i class="contact-icon fa-brands fa-instagram"></i><i class="contact-arrow fa-solid fa-arrow-up-right-from-square"></i>
+          <div><small>Instagram</small><strong class="mono">@vdropzz</strong></div>
+        </a>
+        <a class="contact-card contact-card--spotify reveal delay-80" href="https://open.spotify.com/user/rs_dropzz" target="_blank" rel="noopener">
+          <i class="contact-icon fa-brands fa-spotify"></i><i class="contact-arrow fa-solid fa-arrow-up-right-from-square"></i>
+          <div><small>Spotify</small><strong class="mono">rs_dropzz</strong></div>
+        </a>
+        <a class="contact-card contact-card--twitch reveal delay-160" href="https://www.twitch.tv/therealdropzz" target="_blank" rel="noopener">
+          <i class="contact-icon fa-brands fa-twitch"></i><i class="contact-arrow fa-solid fa-arrow-up-right-from-square"></i>
+          <div><small>Twitch · ab und zu live</small><strong class="mono">therealdropzz</strong></div>
+        </a>
+        <a class="contact-card contact-card--steam reveal delay-240" href="https://steamcommunity.com/id/therealdropzz/" target="_blank" rel="noopener">
+          <i class="contact-icon fa-brands fa-steam"></i><i class="contact-arrow fa-solid fa-arrow-up-right-from-square"></i>
+          <div><small>Steam</small><strong class="mono">therealdropzz</strong></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container"><span class="mono"><img src="img/logo.png" alt="">© 2026 Max · DropzZ</span><span>Tipp: <kbd>Strg</kbd> <kbd>K</kbd> öffnet die Schnellsuche.</span></div>
+  </footer>
+
+  <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Befehlspalette">
+    <div class="palette-box">
+      <div class="palette-search"><i class="fa-solid fa-magnifying-glass"></i><input id="palette-input" type="text" placeholder="Wohin willst du?" autocomplete="off" aria-label="Befehl suchen"><kbd>Esc</kbd></div>
+      <ul class="palette-list" id="palette-list" role="listbox"></ul>
     </div>
   </div>
-</section>
 
-<footer>
-  <div class="wrap"><span class="mono"><img src="img/logo.png" alt="">© 2026 Max · DropzZ</span><span>Tipp: <kbd>Strg</kbd> <kbd>K</kbd> öffnet die Schnellsuche.</span></div>
-</footer>
-
-<div class="pal" id="pal" role="dialog" aria-modal="true" aria-label="Befehlspalette">
-  <div class="pbox">
-    <div class="pin"><i class="fa-solid fa-magnifying-glass"></i><input id="pinput" type="text" placeholder="Wohin willst du?" autocomplete="off" aria-label="Befehl suchen"><kbd>Esc</kbd></div>
-    <ul class="plist" id="plist" role="listbox"></ul>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshots">
+    <button class="icon-button lightbox-close" id="lightbox-close" type="button" aria-label="Schließen"><i class="fa-solid fa-xmark"></i></button>
+    <figure><img id="lightbox-image" alt=""><figcaption id="lightbox-caption"></figcaption></figure>
+    <div class="lightbox-controls"><button class="icon-button" id="lightbox-previous" type="button" aria-label="Vorheriges Bild"><i class="fa-solid fa-arrow-left"></i></button><span class="mono" id="lightbox-counter">1 / 1</span><button class="icon-button" id="lightbox-next" type="button" aria-label="Nächstes Bild"><i class="fa-solid fa-arrow-right"></i></button></div>
   </div>
-</div>
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Screenshots">
-  <button class="ib lbx" id="lbx" type="button" aria-label="Schließen"><i class="fa-solid fa-xmark"></i></button>
-  <figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption></figure>
-  <div class="lbc"><button class="ib" id="lbp" type="button" aria-label="Vorheriges Bild"><i class="fa-solid fa-arrow-left"></i></button><span class="mono" id="lbn">1 / 1</span><button class="ib" id="lbnx" type="button" aria-label="Nächstes Bild"><i class="fa-solid fa-arrow-right"></i></button></div>
-</div>
-<div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="js/snippets.js"></script>
-<script src="js/lek.js"></script>
-<script src="js/main.js"></script>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
