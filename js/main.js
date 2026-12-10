@@ -9,6 +9,7 @@ import { initTerminal, runTerminalIntro } from "./modules/terminal.js";
 import { startHeroEditor } from "./modules/hero-editor.js";
 import { initCommandPalette } from "./modules/command-palette.js";
 import { initRevealAnimations, initScrollTracking, initCursorGlow } from "./modules/effects.js";
+import { isWinterSeason, initWinterTheme } from "./modules/winter.js";
 
 document.documentElement.classList.add("js");
 
@@ -25,3 +26,4 @@ initCommandPalette();
 initRevealAnimations();
 initScrollTracking();
 initCursorGlow();
+if (isWinterSeason()) initWinterTheme();
