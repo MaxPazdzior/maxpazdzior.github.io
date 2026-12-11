@@ -151,11 +151,13 @@ function readWeather(env) {
 }
 
 async function readDiscordServer(env) {
+  // Discord drosselt Anfragen von Cloudflare-Servern manchmal (429). Dann einfach keine Zahlen, die Website blendet sie aus.
   const data = await cachedJson(
     `https://discord.com/api/v10/invites/${encodeURIComponent(env.DISCORD_INVITE)}?with_counts=true`,
     5 * 60_000,
     5 * 60_000,
-  );
+  ).catch(() => null);
+  if (!data) return {};
   // Nur die Zahlen weitergeben, nicht die übrigen Angaben aus der Einladung.
   return {
     guild: { name: data.guild?.name || "" },
