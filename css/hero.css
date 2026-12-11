@@ -507,13 +507,14 @@
   }
 }
 
-/* ---------- Zeile mit Live-Status und Ortszeit ---------- */
+
+/* ---------- Karten ganz oben: Discord, Ortszeit, Umschulung, Urlaub ---------- */
 
 .hero-live {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 1040px;
   margin-bottom: clamp(24px, 3vw, 36px);
 }
 
@@ -521,11 +522,13 @@
   display: none;
 }
 
-.local-time {
+.hero-card {
+  --card-accent: var(--color-yellow);
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 18px 12px 14px;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 18px 14px 14px;
   border: 1px solid var(--color-line);
   border-radius: 18px;
   background: var(--color-panel);
@@ -533,94 +536,132 @@
   color: var(--color-text-soft);
   font-size: 14.5px;
   animation: slide-up 0.6s var(--ease-out) 0.1s both;
+  transition: border-color 0.3s;
 }
 
-.local-time-icon {
+.hero-card:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.hero-card:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+a.hero-card:hover {
+  border-color: #ffffff30;
+}
+
+.hero-card-icon {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: #f0c67418;
-  color: var(--color-yellow);
-  text-align: center;
+  background: color-mix(in srgb, var(--card-accent) 12%, transparent);
+  color: var(--card-accent);
+  font-size: 16px;
 }
 
-.local-time b {
+.hero-card-body {
+  display: grid;
+  flex: 1;
+  gap: 7px;
+  min-width: 0;
+}
+
+.hero-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-card-title b,
+.hero-card-value {
   color: var(--color-text);
-  font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.local-time small {
+.hero-card-value {
+  flex: none;
+}
+
+.hero-card-tag {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-accent) 12%, transparent);
+  color: var(--card-accent);
+  font: 600 11.5px var(--font-mono);
+  letter-spacing: 0.03em;
+}
+
+.hero-card-bar {
   display: block;
-  color: var(--color-muted);
-  font-size: 13px;
-}
-
-.local-busy {
-  display: grid;
-  gap: 4px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--color-line);
-  font-size: 13px;
-}
-
-.local-busy-note {
-  color: var(--color-text-soft);
-}
-
-.local-busy-note i {
-  margin-right: 4px;
-  color: var(--color-accent);
-}
-
-.local-busy-status {
-  color: var(--color-muted);
-}
-
-.local-busy.is-busy .local-busy-status {
-  color: var(--color-yellow);
-}
-
-.local-busy-status b {
-  font-size: 14px;
-}
-
-.local-busy-bar {
-  display: block;
-  height: 4px;
+  flex: 1;
+  height: 5px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--color-line);
 }
 
-.local-busy-bar[hidden] {
-  display: none;
-}
-
-.local-busy-bar i {
+.hero-card-bar i {
   display: block;
   width: 0;
   height: 100%;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--gradient-logo);
-  transition: width 1s linear;
+  transition: width 1.4s var(--ease-out) 0.3s;
+}
+
+.hero-card-meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-card-meter[hidden] {
+  display: none;
+}
+
+.hero-card-meter-value {
+  flex: none;
+  color: var(--color-text-soft);
+  font: 12px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-card small {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ortszeit mit Erreichbarkeit */
+
+.local-clock {
+  font-size: 16px;
 }
 
 .local-weather {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
   color: var(--color-text-soft);
-}
-
-.local-weather::before {
-  content: "·";
-  margin: 0 2px 0 8px;
-  color: var(--color-comment);
+  font-size: 13.5px;
 }
 
 .local-weather[hidden] {
@@ -631,95 +672,83 @@
   color: var(--color-blue);
 }
 
-/* ---------- Umschulungs-Fortschritt ganz oben ---------- */
+.local-busy .hero-card-bar i {
+  transition: width 1s linear;
+}
 
-.hero-progress {
+.local-status {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 260px;
-  padding: 12px 18px 12px 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
-  background: var(--color-panel);
-  box-shadow: 0 20px 50px -35px #000;
-  color: var(--color-text-soft);
-  font-size: 14.5px;
-  animation: slide-up 0.6s var(--ease-out) 0.2s both;
-  transition: border-color 0.3s;
+  gap: 8px;
 }
 
-.hero-progress:hover {
-  border-color: #ffffff30;
-}
-
-.hero-progress-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #ff6b4a1c;
-  color: var(--color-accent);
-}
-
-.hero-progress-body {
-  display: grid;
-  flex: 1;
-  gap: 5px;
-}
-
-.hero-progress-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.hero-progress-head b {
-  color: var(--color-text);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero-progress-bar {
-  height: 5px;
+.local-status span {
   overflow: hidden;
-  border-radius: 5px;
-  background: var(--color-line);
+  text-overflow: ellipsis;
 }
 
-.hero-progress-bar i {
-  display: block;
-  width: 0;
-  height: 100%;
-  border-radius: 5px;
-  background: var(--gradient-logo);
-  transition: width 1.4s var(--ease-out) 0.3s;
+.status-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #23a55a;
+  box-shadow: 0 0 0 3px #23a55a26;
 }
 
-.hero-progress small {
-  color: var(--color-muted);
-  font-size: 13px;
+.local-status.is-busy .status-dot {
+  background: #f23f43;
+  box-shadow: 0 0 0 3px #f23f4326;
+}
+
+.local-status.is-busy {
+  color: var(--color-text-soft);
+}
+
+/* Umschulungs-Fortschritt */
+
+.hero-progress {
+  --card-accent: var(--color-accent);
 }
 
 .hero-progress.is-urgent small {
   color: var(--color-yellow);
 }
 
+/* Weihnachtsurlaub */
+
 .hero-holiday {
-  min-width: 240px;
-  animation-delay: 0.3s;
+  --card-accent: #5fd08a;
 }
 
-.hero-holiday .hero-progress-icon {
-  background: #5fd08a1c;
-  color: #5fd08a;
+.holiday-units {
+  display: flex;
+  gap: 16px;
 }
 
-@media (max-width: 600px) {
-  .local-time,
-  .hero-progress {
-    width: 100%;
+.holiday-units span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.holiday-units b {
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.holiday-units small {
+  font-size: 12px;
+}
+
+.hero-holiday.is-started .holiday-done {
+  color: var(--card-accent);
+}
+
+@media (max-width: 820px) {
+  .hero-live {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

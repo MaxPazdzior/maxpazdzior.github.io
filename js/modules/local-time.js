@@ -23,6 +23,10 @@ const WEATHER_CODES = [
   [[95, 96, 99], "Gewitter", "fa-cloud-bolt"],
 ];
 
+// Umschulung: Mo–Fr von 08:00 bis 16:00 Uhr, in der Zeit bin ich nicht erreichbar.
+const BUSY_START_HOUR = 8;
+const BUSY_END_HOUR = 16;
+
 const timeFormat = new Intl.DateTimeFormat("de-DE", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" });
 const partsFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: TIME_ZONE,
@@ -33,9 +37,7 @@ const partsFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
 });
 
-// Umschulung: Mo–Fr von 08:00 bis 16:00 Uhr, in der Zeit bin ich nicht erreichbar.
-const BUSY_START_HOUR = 8;
-const BUSY_END_HOUR = 16;
+const pad = (value) => String(value).padStart(2, "0");
 
 function localParts(date) {
   const parts = Object.fromEntries(partsFormat.formatToParts(date).map((part) => [part.type, part.value]));
@@ -47,19 +49,6 @@ function localParts(date) {
   };
 }
 
-const pad = (value) => String(value).padStart(2, "0");
-
-function describeBusy({ hour, minute, second, isWeekend }) {
-  if (isWeekend) return { busy: false, text: "Wochenende, also erreichbar" };
-  if (hour < BUSY_START_HOUR) return { busy: false, text: "Countdown startet um 08:00 Uhr" };
-  if (hour >= BUSY_END_HOUR) return { busy: false, text: "Feierabend, wieder erreichbar" };
-
-  const secondsLeft = BUSY_END_HOUR * 3600 - (hour * 3600 + minute * 60 + second);
-  const total = (BUSY_END_HOUR - BUSY_START_HOUR) * 3600;
-  const countdown = `${pad(Math.floor(secondsLeft / 3600))}:${pad(Math.floor((secondsLeft % 3600) / 60))}:${pad(secondsLeft % 60)}`;
-  return { busy: true, countdown, progress: 1 - secondsLeft / total };
-}
-
 function guessActivity({ hour, isWeekend }) {
   if (hour < 6) return { icon: "fa-solid fa-moon", text: "schläft hoffentlich" };
   if (isWeekend) {
@@ -69,10 +58,31 @@ function guessActivity({ hour, isWeekend }) {
     return { icon: "fa-solid fa-crosshairs", text: "nur noch eine Runde Siege …" };
   }
   if (hour < 8) return { icon: "fa-solid fa-mug-hot", text: "Kaffee und ab zum IBB" };
-  if (hour < 16) return { icon: "fa-solid fa-graduation-cap", text: "sitzt gerade in der Umschulung" };
+  if (hour < 16) return { icon: "fa-solid fa-graduation-cap", text: "in der Umschulung" };
   if (hour < 18) return { icon: "fa-solid fa-code", text: "Feierabend, jetzt wird gecodet" };
   if (hour < 23) return { icon: "fa-solid fa-gamepad", text: "am Zocken oder am Coden" };
   return { icon: "fa-solid fa-crosshairs", text: "nur noch eine Runde Siege …" };
+}
+
+// Werktags 08:00–16:00 Uhr: nicht erreichbar, mit Countdown bis 16:00 Uhr.
+function describeAvailability(parts) {
+  const { hour, minute, second, isWeekend } = parts;
+  const activity = guessActivity(parts);
+
+  if (isWeekend || hour < BUSY_START_HOUR || hour >= BUSY_END_HOUR) {
+    const hint = isWeekend ? "" : hour < BUSY_START_HOUR ? " · ab 08:00 Uhr in der Umschulung" : "";
+    return { busy: false, activity, text: `Erreichbar · ${activity.text}${hint}` };
+  }
+
+  const total = (BUSY_END_HOUR - BUSY_START_HOUR) * 3600;
+  const secondsLeft = BUSY_END_HOUR * 3600 - (hour * 3600 + minute * 60 + second);
+  return {
+    busy: true,
+    activity,
+    text: "Nicht erreichbar · Umschulung 08:00–16:00 Uhr",
+    countdown: `${pad(Math.floor(secondsLeft / 3600))}:${pad(Math.floor((secondsLeft % 3600) / 60))}:${pad(secondsLeft % 60)}`,
+    progress: 1 - secondsLeft / total,
+  };
 }
 
 function describeWeather(code, isDay) {
@@ -89,7 +99,8 @@ async function updateWeather(element) {
     const weather = describeWeather(current.weather_code, current.is_day === 1);
     if (!weather) return;
     select("i", element).className = weather.icon;
-    select("span", element).textContent = `${Math.round(current.temperature_2m)} °C, ${weather.text}`;
+    select("span", element).textContent = `${Math.round(current.temperature_2m)} °C`;
+    element.title = `${profile.city}: ${weather.text}`;
     element.hidden = false;
   } catch {
     // Kein Wetter, dann eben nur die Uhrzeit.
@@ -101,50 +112,46 @@ export function initLocalTime() {
   if (!row) return;
 
   const chip = document.createElement("div");
-  chip.className = "local-time";
+  chip.className = "hero-card local-time";
   chip.innerHTML = `
-    <i class="local-time-icon"></i>
-    <span>
-      <span class="local-time-main"><b class="mono"></b> bei Max in ${profile.city}<span class="local-weather" hidden><i></i><span></span></span></span>
-      <small></small>
-      <span class="local-busy">
-        <span class="local-busy-note"><i class="fa-solid fa-bell-slash"></i> 08:00 – 16:00 Uhr nicht erreichbar (Umschulung)</span>
-        <span class="local-busy-status"></span>
-        <span class="local-busy-bar" hidden><i></i></span>
+    <i class="hero-card-icon"></i>
+    <span class="hero-card-body">
+      <span class="hero-card-head">
+        <span class="hero-card-title"><b class="local-clock"></b> bei Max in ${profile.city}</span>
+        <span class="local-weather" hidden><i></i><span></span></span>
       </span>
+      <span class="hero-card-meter local-busy" hidden>
+        <span class="hero-card-bar"><i></i></span>
+        <span class="hero-card-meter-value"></span>
+      </span>
+      <small class="local-status"><i class="status-dot"></i><span></span></small>
     </span>`;
   row.appendChild(chip);
 
-  const icon = select(".local-time-icon", chip);
-  const time = select("b", chip);
-  const guess = select("small", chip);
-  const busyBox = select(".local-busy", chip);
-  const busyStatus = select(".local-busy-status", chip);
-  const busyBar = select(".local-busy-bar", chip);
-  const busyFill = select("i", busyBar);
-
-  const tickBusy = () => {
-    const now = new Date();
-    const state = describeBusy(localParts(now));
-    busyBox.classList.toggle("is-busy", state.busy);
-    if (state.busy) {
-      busyStatus.innerHTML = `noch <b class="mono">${state.countdown}</b> bis 16:00 Uhr`;
-      busyFill.style.width = `${(state.progress * 100).toFixed(2)}%`;
-    } else {
-      busyStatus.textContent = state.text;
-    }
-    busyBar.hidden = !state.busy;
-    setTimeout(tickBusy, 1000 - now.getMilliseconds() + 20);
-  };
-  tickBusy();
+  const icon = select(".hero-card-icon", chip);
+  const clock = select(".local-clock", chip);
+  const status = select(".local-status", chip);
+  const statusText = select(".local-status span", chip);
+  const meter = select(".local-busy", chip);
+  const meterFill = select(".hero-card-bar i", meter);
+  const meterValue = select(".hero-card-meter-value", meter);
 
   const tick = () => {
     const now = new Date();
-    const activity = guessActivity(localParts(now));
-    time.textContent = timeFormat.format(now);
-    icon.className = `local-time-icon ${activity.icon}`;
-    guess.textContent = activity.text;
-    setTimeout(tick, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
+    const state = describeAvailability(localParts(now));
+
+    clock.textContent = timeFormat.format(now);
+    icon.className = `hero-card-icon ${state.activity.icon}`;
+    statusText.textContent = state.text;
+    chip.classList.toggle("is-busy", state.busy);
+    status.classList.toggle("is-busy", state.busy);
+
+    meter.hidden = !state.busy;
+    if (state.busy) {
+      meterFill.style.width = `${(state.progress * 100).toFixed(2)}%`;
+      meterValue.textContent = `noch ${state.countdown}`;
+    }
+    setTimeout(tick, 1000 - now.getMilliseconds() + 20);
   };
   tick();
 

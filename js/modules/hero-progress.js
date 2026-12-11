@@ -10,18 +10,21 @@ export function initHeroProgress() {
 
   const { currentDay, totalDays, percent } = trainingProgress;
   const chip = document.createElement("a");
-  chip.className = "hero-progress";
+  chip.className = "hero-card hero-progress";
   chip.href = nextLek ? "#lek" : "#umschulung";
   chip.innerHTML = `
-    <i class="hero-progress-icon fa-solid fa-graduation-cap"></i>
-    <span class="hero-progress-body">
-      <span class="hero-progress-head"><span>Umschulung · Tag <b></b> von ${totalDays}</span><b class="hero-progress-percent">${percent} %</b></span>
-      <span class="hero-progress-bar"><i></i></span>
+    <i class="hero-card-icon fa-solid fa-graduation-cap"></i>
+    <span class="hero-card-body">
+      <span class="hero-card-head">
+        <span class="hero-card-title">Umschulung · Tag <b class="hero-progress-day"></b> von ${totalDays}</span>
+        <b class="hero-card-value">${percent} %</b>
+      </span>
+      <span class="hero-card-bar"><i></i></span>
       <small></small>
     </span>`;
   row.appendChild(chip);
 
-  select(".hero-progress-head b", chip).textContent = currentDay > 0 ? String(currentDay) : "–";
+  select(".hero-progress-day", chip).textContent = currentDay > 0 ? String(currentDay) : "–";
 
   const lekLine = select("small", chip);
   if (nextLek) {
@@ -32,6 +35,6 @@ export function initHeroProgress() {
     lekLine.textContent = "Gerade keine LEK geplant";
   }
 
-  const fill = select(".hero-progress-bar i", chip);
+  const fill = select(".hero-card-bar i", chip);
   onFirstVisible(chip, () => requestAnimationFrame(() => (fill.style.width = `${percent}%`)));
 }
