@@ -19,6 +19,7 @@ import { initDiscordServer } from "./modules/discord-server.js";
 import { initHolidayCountdown } from "./modules/holiday-countdown.js";
 import { initLoveCounter, isAnniversaryToday } from "./modules/love-counter.js";
 import { initHeartRain } from "./modules/heart-rain.js";
+import { initGuestbook } from "./modules/guestbook.js";
 
 document.documentElement.classList.add("js");
 
@@ -41,6 +42,7 @@ initLocalTime();
 initHeroProgress();
 initHolidayCountdown();
 initLoveCounter();
+initGuestbook();
 initDiscordServer();
 // Am Jahrestag (29.09.) regnet es Herzen statt Schnee.
 if (isAnniversaryToday()) initHeartRain();

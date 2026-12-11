@@ -496,6 +496,81 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Weitere gleichzeitige Aktivitäten, z. B. VS Code neben Spotify */
+.live-more {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-line);
+}
+
+.live-more[hidden] {
+  display: none;
+}
+
+.live-more-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 13.5px;
+}
+
+.live-more-item[href]:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.live-more-art {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.live-more-art:not([hidden]) + .live-more-icon {
+  display: none;
+}
+
+.live-more-icon {
+  flex: none;
+  width: 22px;
+  color: var(--presence-color);
+  font-size: 13px;
+  text-align: center;
+}
+
+.live-more-item[data-kind="coding"] .live-more-icon {
+  color: var(--color-blue);
+}
+
+.live-more-item[data-kind="spotify"] .live-more-icon {
+  color: #1ed760;
+}
+
+.live-more-text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-more-text b {
+  color: var(--color-text-soft);
+  font-weight: 600;
+}
+
+.live-more-text small {
+  font-size: inherit;
+}
+
+.live-more-text small:not(:empty)::before {
+  content: " · ";
+}
+
 .live-status.is-loading .live-text b {
   color: var(--color-muted);
   font-weight: 400;
@@ -510,12 +585,22 @@
 
 /* ---------- Karten ganz oben: Discord, Ortszeit, Umschulung, Urlaub ---------- */
 
+/* Links die Karten, rechts daneben das Gästebuch (nur wenn guestbookApi gesetzt ist) */
+.hero-top {
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+.hero-top.has-guestbook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 31%, 370px);
+  gap: 14px;
+}
+
 .hero-live {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   max-width: 1040px;
-  margin-bottom: clamp(24px, 3vw, 36px);
 }
 
 .hero-live:empty {
@@ -951,6 +1036,392 @@ a.hero-card:hover {
   100% {
     opacity: 0;
     transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--spin)) scale(1.1);
+  }
+}
+
+/* Willkommen, Besucherzähler und Gästebuch */
+
+.hero-guestbook {
+  --card-accent: var(--color-blue);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 380px;
+  padding: 16px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, #7cbcff14, transparent 60%),
+    var(--color-panel);
+  animation-delay: 0.3s;
+  /* Die Karte richtet sich nach der Höhe der Karten links und scrollt innen. */
+  contain: size;
+}
+
+.guestbook-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.guestbook-welcome {
+  display: grid;
+  min-width: 0;
+  color: var(--color-muted);
+  font-size: 13.5px;
+}
+
+.guestbook-title {
+  color: var(--color-text);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.guestbook-welcome b {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.guestbook-total {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-panel-dark);
+  color: var(--color-muted);
+  font-size: 13.5px;
+}
+
+.guestbook-total b {
+  display: inline-block;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.guestbook-total b.is-bumped {
+  animation: guestbook-bump 0.6s var(--ease-out);
+}
+
+.guestbook-live {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #23a55a22;
+  color: #6ee7a0;
+  font: 600 10.5px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.guestbook-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #23a55a;
+  animation: blink 1.4s steps(1) infinite;
+}
+
+.guestbook-view,
+.guestbook-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.guestbook-view[hidden],
+.guestbook-form[hidden] {
+  display: none;
+}
+
+.guestbook-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-right: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-line) transparent;
+  scrollbar-width: thin;
+}
+
+.guestbook-chat > :first-child {
+  margin-top: auto;
+}
+
+.guestbook-message {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px 14px 14px 14px;
+  background: #1a1e24;
+}
+
+.guestbook-message.is-new {
+  animation: slide-up 0.4s var(--ease-out);
+}
+
+.guestbook-message.is-pending {
+  border-style: dashed;
+  opacity: 0.65;
+}
+
+.guestbook-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.guestbook-meta b {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-blue);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guestbook-meta time {
+  flex: none;
+  color: var(--color-comment);
+}
+
+.guestbook-message p {
+  margin: 2px 0 0;
+  color: var(--color-text-soft);
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.guestbook-empty {
+  margin: auto;
+  color: var(--color-comment);
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.hero-guestbook .button {
+  justify-content: center;
+  min-height: 42px;
+  font-size: 14.5px;
+}
+
+.guestbook-field {
+  display: grid;
+  gap: 5px;
+  color: var(--color-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.guestbook-field span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guestbook-field small {
+  color: var(--color-comment);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.guestbook-field input,
+.guestbook-field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--color-panel-dark);
+  color: var(--color-text);
+  font: 14px/1.45 var(--font-body);
+  transition: border-color 0.2s;
+}
+
+.guestbook-field input:focus,
+.guestbook-field textarea:focus {
+  border-color: var(--color-blue);
+}
+
+.guestbook-field--text {
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+
+.guestbook-field textarea {
+  min-height: 70px;
+  resize: none;
+}
+
+.guestbook-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.guestbook-note,
+.guestbook-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+
+.guestbook-note a {
+  color: var(--color-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.guestbook-note i {
+  color: var(--color-green);
+}
+
+.guestbook-error {
+  color: #ff8a8d;
+}
+
+.guestbook-error[hidden] {
+  display: none;
+}
+
+.guestbook-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.guestbook-send:disabled {
+  cursor: progress;
+  opacity: 0.6;
+  transform: none;
+}
+
+/* Freigabe-Modus für Max (#admin) */
+
+.guestbook-admin-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid #f0c67440;
+  border-radius: 12px;
+  background: #f0c67412;
+  color: var(--color-yellow);
+  font-size: 13px;
+}
+
+.guestbook-admin-bar[hidden] {
+  display: none;
+}
+
+.guestbook-admin-status {
+  flex: 1;
+  min-width: 0;
+}
+
+.guestbook-logout,
+.guestbook-moderate button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-panel);
+  color: var(--color-text-soft);
+  font: 600 12px var(--font-body);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.guestbook-logout:hover,
+.guestbook-moderate button:hover {
+  border-color: #ffffff40;
+  color: var(--color-text);
+}
+
+.guestbook-moderate {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.guestbook-moderate button:disabled {
+  cursor: progress;
+  opacity: 0.5;
+}
+
+.guestbook-moderate [data-action="approve"] {
+  border-color: #23a55a66;
+  color: #6ee7a0;
+}
+
+.guestbook-moderate [data-action="delete"]:hover,
+.guestbook-moderate [data-action="remove"]:hover {
+  border-color: #f23f4380;
+  color: #ff8a8d;
+}
+
+/* Freigegebene Nachrichten: kleiner Löschknopf neben dem Text statt einer eigenen Zeile */
+.guestbook-message:not(.is-pending) .guestbook-moderate {
+  float: right;
+  margin: -2px -4px 0 10px;
+}
+
+.guestbook-message:not(.is-pending) .guestbook-moderate button {
+  padding: 3px 7px;
+}
+
+.is-admin .guestbook-message.is-pending {
+  border-color: #f0c67466;
+  opacity: 1;
+}
+
+@keyframes guestbook-bump {
+  40% {
+    color: #6ee7a0;
+    transform: scale(1.18);
+  }
+}
+
+@media (max-width: 1000px) {
+  .hero-top.has-guestbook {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-live {
+    max-width: none;
+  }
+
+  .hero-guestbook {
+    contain: none;
+    min-height: 0;
+    max-height: 460px;
+  }
+
+  .guestbook-chat {
+    min-height: 60px;
+  }
+
+  .hero-guestbook.is-writing {
+    min-height: 400px;
   }
 }
 

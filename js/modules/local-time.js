@@ -1,11 +1,11 @@
 import { profile } from "../data/profile.js";
 import { select } from "../utils/dom.js";
+import { workerUrl, workerFetch } from "../utils/worker.js";
 import { HOLIDAY_START, HOLIDAY_HIDE_AFTER } from "./holiday-countdown.js";
 
 // Uhrzeit bei Max (Deutschland), egal wo die Besucher gerade sind.
 const TIME_ZONE = "Europe/Berlin";
-const WEATHER_URL =
-  "https://api.open-meteo.com/v1/forecast?latitude=51.5177&longitude=7.0857&current=temperature_2m,weather_code,is_day&timezone=Europe%2FBerlin";
+// Wetter von Open-Meteo für Gelsenkirchen, abgefragt über den eigenen Worker (siehe worker/).
 const WEATHER_REFRESH_MS = 15 * 60 * 1000;
 
 // WMO-Wettercodes von Open-Meteo: [Text, Icon am Tag, Icon in der Nacht]
@@ -153,7 +153,7 @@ function describeWeather(code, isDay) {
 async function updateWeather(element) {
   if (document.hidden) return;
   try {
-    const { current } = await (await fetch(WEATHER_URL)).json();
+    const { current } = await (await workerFetch("/api/weather")).json();
     const weather = describeWeather(current.weather_code, current.is_day === 1);
     if (!weather) return;
     select("i", element).className = weather.icon;
@@ -214,6 +214,7 @@ export function initLocalTime() {
   tick();
 
   const weather = select(".local-weather", chip);
+  if (!workerUrl) return;
   updateWeather(weather);
   setInterval(() => updateWeather(weather), WEATHER_REFRESH_MS);
 }

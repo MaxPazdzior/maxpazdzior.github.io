@@ -173,6 +173,21 @@
   gap: 10px;
 }
 
+.footer-links {
+  display: flex;
+  gap: 18px;
+}
+
+.footer-links a {
+  color: var(--color-muted);
+  transition: color 0.2s;
+}
+
+.footer-links a:hover,
+.footer-links a[aria-current="page"] {
+  color: var(--color-text);
+}
+
 .site-footer img {
   width: 22px;
   margin-right: 8px;

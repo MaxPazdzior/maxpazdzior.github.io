@@ -20,9 +20,11 @@ export const profile = {
 
 export const accounts = {
   discord: "vdropzz",
-  // Discord-User-ID (Zahl) für den Live-Status über Lanyard. Leer = kein Live-Status.
-  discordId: "403479435329798145",
+  // Die Discord-User-ID für den Live-Status steht in worker/wrangler.toml (DISCORD_USER_ID).
   discordInvite: "discord.gg/6SBat4xr5S",
+  // Adresse des eigenen Cloudflare Workers aus worker/ (trägt "npm run setup" automatisch ein).
+  // Über ihn laufen Gästebuch, Besucherzähler, Discord-Status, Wetter und Bilder. Leer = Live-Funktionen aus.
+  workerUrl: "",
   github: "maxpazdzior",
   linkedin: "max-pazdzior",
   spotify: "rs_dropzz",

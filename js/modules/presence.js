@@ -1,16 +1,19 @@
-import { accounts } from "../data/profile.js";
 import { select } from "../utils/dom.js";
+import { workerUrl, workerFetch, proxiedImage } from "../utils/worker.js";
 
-// Live-Status über Lanyard (https://github.com/Phineas/lanyard). Funktioniert nur, wenn der
-// Discord-Account auf dem Lanyard-Server ist. Zum Testen mit einer anderen ID: ?lanyard=<id>
-const REST_URL = "https://api.lanyard.rest/v1/users/";
-const SOCKET_URL = "wss://api.lanyard.rest/socket";
-const RECONNECT_MS = 5000;
-const POLL_MS = 30_000;
+// Live-Status über Lanyard (https://github.com/Phineas/lanyard). Der eigene Worker fragt Lanyard ab,
+// damit die IP-Adressen der Besucher dort nicht ankommen. Bilder laufen ebenfalls über den Worker.
+const POLL_MS = 10_000;
 const TICK_MS = 1000;
 const SPOTIFY_ART_PREFIX = "https://i.scdn.co/";
 const ACTIVITY_PLAYING = 0;
+const ACTIVITY_STREAMING = 1;
+const ACTIVITY_LISTENING = 2;
+const ACTIVITY_WATCHING = 3;
 const ACTIVITY_CUSTOM = 4;
+const ACTIVITY_COMPETING = 5;
+// Programme, die als "codet" statt "spielt" angezeigt werden.
+const CODING_APPS = /visual studio|^code$|cursor|intellij|pycharm|webstorm|rider|clion|android studio|zed|vim|sublime|godot/i;
 
 const STATUS_LABELS = {
   online: "Online",
@@ -50,52 +53,91 @@ function formatTrackTime(ms) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function currentActivity(data) {
-  if (data.listening_to_spotify && data.spotify) {
-    const { song, artist, album_art_url: art, track_id: trackId, timestamps } = data.spotify;
-    return {
-      kind: "spotify",
-      icon: "fa-brands fa-spotify",
-      text: `${song}`,
-      detail: `von ${artist.replace(/;/g, ",")}`,
-      art: art?.startsWith(SPOTIFY_ART_PREFIX) ? art : null,
-      link: trackId ? `https://open.spotify.com/track/${encodeURIComponent(trackId)}` : null,
-      start: timestamps?.start,
-      end: timestamps?.end,
-    };
+/** Bild einer Rich Presence (z. B. das Dateisymbol von VS Code), nur von Discord-Servern. */
+function activityArt(activity) {
+  const image = activity.assets?.large_image || "";
+  if (image.startsWith("mp:external/")) return `https://media.discordapp.net/${image.slice(3)}`;
+  if (/^\d+$/.test(image) && /^\d+$/.test(activity.application_id || "")) {
+    return `https://cdn.discordapp.com/app-assets/${activity.application_id}/${image}.png?size=64`;
   }
-  const game = data.activities?.find((activity) => activity.type === ACTIVITY_PLAYING);
-  if (game) {
-    return {
-      kind: "game",
-      icon: "fa-solid fa-gamepad",
-      text: `Spielt ${game.name}`,
-      detail: [game.details, game.state].filter(Boolean).join(" · "),
-      start: game.timestamps?.start,
-    };
-  }
-  const custom = data.activities?.find((activity) => activity.type === ACTIVITY_CUSTOM && activity.state);
-  if (custom) return { kind: "custom", icon: "fa-regular fa-comment", text: custom.state, detail: "" };
   return null;
+}
+
+function spotifyActivity(spotify) {
+  const { song, artist, album_art_url: art, track_id: trackId, timestamps } = spotify;
+  return {
+    kind: "spotify",
+    icon: "fa-brands fa-spotify",
+    name: song,
+    title: `Hört ${song}`,
+    detail: `von ${artist.replace(/;/g, ",")}`,
+    art: art?.startsWith(SPOTIFY_ART_PREFIX) ? proxiedImage(art) : null,
+    link: trackId ? `https://open.spotify.com/track/${encodeURIComponent(trackId)}` : null,
+    start: timestamps?.start,
+    end: timestamps?.end,
+  };
+}
+
+function richActivity(activity) {
+  const { type, name } = activity;
+  const base = {
+    name,
+    detail: [activity.details, activity.state].filter(Boolean).join(" · "),
+    art: proxiedImage(activityArt(activity)),
+    start: activity.timestamps?.start,
+  };
+  if (type === ACTIVITY_PLAYING && CODING_APPS.test(name)) {
+    return { ...base, kind: "coding", icon: "fa-solid fa-code", title: `Codet in ${name}` };
+  }
+  if (type === ACTIVITY_PLAYING) return { ...base, kind: "game", icon: "fa-solid fa-gamepad", title: `Spielt ${name}` };
+  if (type === ACTIVITY_STREAMING) {
+    const link = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com)\//.test(activity.url || "") ? activity.url : null;
+    return { ...base, kind: "stream", icon: "fa-solid fa-tower-broadcast", title: `Streamt ${activity.details || name}`, detail: activity.state || "", link };
+  }
+  if (type === ACTIVITY_LISTENING) return { ...base, kind: "listening", icon: "fa-solid fa-headphones", title: `Hört ${activity.details || name}`, detail: activity.state || "" };
+  if (type === ACTIVITY_WATCHING) return { ...base, kind: "watching", icon: "fa-solid fa-tv", title: `Schaut ${name}` };
+  if (type === ACTIVITY_COMPETING) return { ...base, kind: "game", icon: "fa-solid fa-trophy", title: `Tritt an in ${name}` };
+  return null;
+}
+
+/** Alle Aktivitäten gleichzeitig, z. B. Spotify und VS Code. Spotify steht vorne. */
+function currentActivities(data) {
+  const list = [];
+  if (data.listening_to_spotify && data.spotify) list.push(spotifyActivity(data.spotify));
+  for (const activity of data.activities || []) {
+    // Spotify kommt schon über data.spotify, der eigene Status wird unten extra behandelt.
+    if (activity.type === ACTIVITY_CUSTOM || activity.id === "spotify:1") continue;
+    const entry = richActivity(activity);
+    if (entry) list.push(entry);
+  }
+  if (list.length) return list;
+
+  const custom = data.activities?.find((activity) => activity.type === ACTIVITY_CUSTOM && activity.state);
+  if (custom) return [{ kind: "custom", icon: "fa-regular fa-comment", name: custom.state, title: custom.state, detail: "" }];
+  return [];
 }
 
 function normalize(data) {
   const user = data.discord_user || {};
   const hasAvatar = /^\d+$/.test(user.id || "") && /^(a_)?[0-9a-f]+$/.test(user.avatar || "");
+  const activities = currentActivities(data);
   return {
     status: STATUS_LABELS[data.discord_status] ? data.discord_status : "offline",
-    avatar: hasAvatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96` : null,
-    activity: currentActivity(data),
+    avatar: hasAvatar ? proxiedImage(`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96`) : null,
+    activity: activities[0] || null,
+    activities,
   };
 }
 
-/** Kurzer Text für das Terminal, z. B. "online · Spielt Rainbow Six Siege". */
+/** Kurzer Text für das Terminal, z. B. "online · hört Lied von Gzuz · codet in Visual Studio Code". */
 export function describePresence() {
   if (!presence) return "";
   const label = STATUS_LABELS[presence.status].toLowerCase();
-  const { activity } = presence;
-  if (!activity) return label;
-  return `${label} · ${activity.kind === "spotify" ? `hört ${activity.text} ${activity.detail}` : activity.text}`;
+  const parts = presence.activities.map((activity) => {
+    const title = activity.kind === "custom" ? activity.title : activity.title.charAt(0).toLowerCase() + activity.title.slice(1);
+    return activity.kind === "spotify" ? `${title} ${activity.detail}` : title;
+  });
+  return [label, ...parts].join(" · ");
 }
 
 /* ---------- Anzeige ---------- */
@@ -117,6 +159,7 @@ function buildHero() {
         <span class="live-text"><b>Status wird geladen</b><small></small></span>
       </a>
       <div class="live-progress" hidden><i></i><span></span></div>
+      <div class="live-more" hidden></div>
     </div>`;
   select("#hero-live").prepend(root);
 
@@ -132,7 +175,48 @@ function buildHero() {
     progress: select(".live-progress", root),
     progressFill: select(".live-progress i", root),
     progressTime: select(".live-progress span", root),
+    more: select(".live-more", root),
+    moreRows: [],
   };
+}
+
+function createMoreRow() {
+  const row = document.createElement("a");
+  row.className = "live-more-item";
+  row.target = "_blank";
+  row.rel = "noopener";
+  row.innerHTML = `<img class="live-more-art" alt="" width="22" height="22" hidden><i class="live-more-icon"></i>
+    <span class="live-more-text"><b></b><small></small></span>`;
+  return {
+    row,
+    art: select(".live-more-art", row),
+    icon: select(".live-more-icon", row),
+    title: select("b", row),
+    meta: select("small", row),
+  };
+}
+
+/** Weitere Aktivitäten unter der ersten, eine Zeile pro Aktivität. */
+function renderMore(activities) {
+  const rows = hero.moreRows;
+  while (rows.length < activities.length) {
+    const row = createMoreRow();
+    hero.more.append(row.row);
+    rows.push(row);
+  }
+  while (rows.length > activities.length) rows.pop().row.remove();
+
+  activities.forEach((activity, index) => {
+    const row = rows[index];
+    row.row.dataset.kind = activity.kind;
+    setImage(row.art, activity.art);
+    row.icon.className = `live-more-icon ${activity.icon}`;
+    row.title.textContent = activity.title;
+    row.meta.textContent = [activity.detail, activity.start ? formatElapsed(activity.start) : ""].filter(Boolean).join(" · ");
+    if (activity.link) row.row.href = activity.link;
+    else row.row.removeAttribute("href");
+  });
+  hero.more.hidden = activities.length === 0;
 }
 
 function buildContactPill() {
@@ -151,8 +235,8 @@ function setImage(image, url) {
 }
 
 function renderHero() {
-  const { status, avatar, activity } = presence;
-  const shown = activity || { ...IDLE_ACTIVITY[status], kind: "idle", detail: "" };
+  const { status, avatar, activity, activities } = presence;
+  const shown = activity || { ...IDLE_ACTIVITY[status], title: IDLE_ACTIVITY[status].text, kind: "idle", detail: "" };
 
   hero.root.classList.remove("is-loading");
   hero.root.dataset.presence = status;
@@ -162,8 +246,8 @@ function renderHero() {
 
   setImage(hero.art, shown.art);
   hero.icon.className = `live-icon ${shown.icon}`;
-  hero.title.textContent = shown.kind === "spotify" ? `Hört ${shown.text}` : shown.text;
-  const elapsed = shown.kind === "game" && shown.start ? formatElapsed(shown.start) : "";
+  hero.title.textContent = shown.title;
+  const elapsed = shown.kind !== "spotify" && shown.start ? formatElapsed(shown.start) : "";
   hero.meta.textContent = [shown.detail, elapsed].filter(Boolean).join(" · ");
   if (shown.link) hero.activity.href = shown.link;
   else hero.activity.removeAttribute("href");
@@ -175,14 +259,17 @@ function renderHero() {
     hero.progressFill.style.setProperty("--progress", `${((played / (shown.end - shown.start)) * 100).toFixed(2)}%`);
     hero.progressTime.textContent = `${formatTrackTime(played)} / ${formatTrackTime(shown.end - shown.start)}`;
   }
+
+  renderMore(activities.slice(1));
 }
 
 /* ---------- Tab-Titel und Favicon ---------- */
 
 function tabTitle() {
   const { status, activity } = presence;
-  if (activity?.kind === "spotify") return `🎵 Max hört ${activity.text}`;
-  if (activity?.kind === "game") return `🎮 Max ${activity.text.replace(/^Spielt/, "spielt")}`;
+  if (activity?.kind === "spotify") return `🎵 Max hört ${activity.name}`;
+  if (activity?.kind === "game") return `🎮 Max spielt ${activity.name}`;
+  if (activity?.kind === "coding") return `💻 Max codet in ${activity.name}`;
   const texts = { online: "Max ist online", idle: "Max ist kurz weg", dnd: "Max ist beschäftigt", offline: "Max ist offline" };
   return `${texts[status]} · DropzZ`;
 }
@@ -259,9 +346,10 @@ function removeAll() {
 
 /* ---------- Verbindung ---------- */
 
-async function fetchPresence(userId) {
+async function fetchPresence() {
+  if (document.hidden) return "skipped";
   try {
-    const response = await fetch(REST_URL + encodeURIComponent(userId));
+    const response = await workerFetch("/api/presence");
     const json = await response.json();
     if (!json.success) return "unmonitored";
     update(json.data);
@@ -271,50 +359,23 @@ async function fetchPresence(userId) {
   }
 }
 
-function connectSocket(userId) {
-  const socket = new WebSocket(SOCKET_URL);
-  let heartbeat = 0;
-
-  socket.addEventListener("message", (event) => {
-    let message;
-    try {
-      message = JSON.parse(event.data);
-    } catch {
-      return;
-    }
-    if (message.op === 1) {
-      socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: userId } }));
-      heartbeat = setInterval(() => {
-        if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ op: 3 }));
-      }, message.d.heartbeat_interval);
-    } else if (message.op === 0 && (message.t === "INIT_STATE" || message.t === "PRESENCE_UPDATE")) {
-      update(message.d);
-    }
-  });
-
-  socket.addEventListener("close", () => {
-    clearInterval(heartbeat);
-    setTimeout(() => connectSocket(userId), RECONNECT_MS);
-  });
-}
-
 export async function initDiscordPresence() {
-  const userId = new URLSearchParams(location.search).get("lanyard") || accounts.discordId;
-  if (!userId || !select("#hero-live")) return;
+  if (!workerUrl || !select("#hero-live")) return;
 
   hero = buildHero();
   contactPill = buildContactPill();
 
-  const result = await fetchPresence(userId);
+  const result = await fetchPresence();
   if (result === "unmonitored") {
     removeAll();
     return;
   }
 
-  if ("WebSocket" in window) connectSocket(userId);
-  else setInterval(() => !document.hidden && fetchPresence(userId), POLL_MS);
-
-  document.addEventListener("visibilitychange", updateTitle);
+  setInterval(fetchPresence, POLL_MS);
+  document.addEventListener("visibilitychange", () => {
+    updateTitle();
+    fetchPresence();
+  });
 
   // Spielzeit und Spotify-Fortschritt laufen auch ohne neue Daten weiter.
   setInterval(() => !document.hidden && render(), TICK_MS);

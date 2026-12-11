@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Nur eigene Skripte erlaubt. Verbindungen nur zum eigenen Worker (und lokal zum Testen). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.workers.dev http://localhost:8787 http://127.0.0.1:8787; connect-src 'self' https://*.workers.dev http://localhost:8787 http://127.0.0.1:8787; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>DropzZ Portfolio</title>
   <meta name="claude:search" content="A dark personal portfolio website for a developer called DropzZ, styled like a code editor with a typing profile object and an interactive terminal visitors can type commands into. It shows his retraining as an application developer with a live progress timeline, hobbies, filterable projects, real annotated code snippets in an editor with tabs, a toolbox of small tools, and links to Discord, GitHub, LinkedIn, Instagram, Spotify, Twitch and Steam. Project cards open screenshot galleries in a lightbox. Includes a Ctrl+K command palette; resembles a developer portfolio or personal homepage.">
   <meta name="description" content="Max (DropzZ) aus Gelsenkirchen, angehender Fachinformatiker für Anwendungsentwicklung. Projekte, Code-Beispiele und der Weg durch die Umschulung.">
@@ -26,10 +28,8 @@
   <meta name="twitter:image" content="https://maxpazdzior.github.io/img/og-image.png">
 
   <link rel="icon" type="image/png" href="img/logo.png?v=2">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
 
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -66,7 +66,9 @@
 
   <header class="section hero" id="top">
     <div class="container">
-      <div class="hero-live" id="hero-live"></div>
+      <div class="hero-top" id="hero-top">
+        <div class="hero-live" id="hero-live"></div>
+      </div>
       <div class="hero-intro">
         <h1 class="reveal">Hi, ich bin Max.<span>Online kennt man mich als DropzZ.</span></h1>
         <div class="hero-side reveal delay-120">
@@ -347,7 +349,7 @@
   </section>
 
   <footer class="site-footer">
-    <div class="container"><span class="mono"><img src="img/logo.png" alt="">© 2026 Max · DropzZ</span><span>Tipp: <kbd>Strg</kbd> <kbd>K</kbd> öffnet die Schnellsuche.</span></div>
+    <div class="container"><span class="mono"><img src="img/logo.png" alt="">© 2026 Max · DropzZ</span><span>Tipp: <kbd>Strg</kbd> <kbd>K</kbd> öffnet die Schnellsuche.</span><span class="footer-links"><a href="datenschutz.html">Datenschutz</a></span></div>
   </footer>
 
   <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Befehlspalette">
@@ -365,7 +367,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="vendor/highlight/highlight.min.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -25,6 +25,8 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 - **Bildergalerien:** Screenshots der Projekte öffnen sich in einer Lightbox, bedienbar per Maus, Tastatur oder Wischgeste.
 - **Code-Beispiele:** Auszüge aus echten Projekten mit Syntax-Highlighting.
 - **Live-Fortschritt der Umschulung:** Zeitleiste und Kennzahlen werden anhand des aktuellen Datums berechnet.
+- **Discord-Live-Status:** Zeigt über [Lanyard](https://github.com/Phineas/lanyard) alle gleichzeitigen Aktivitäten, z. B. Spotify und VS Code.
+- **Besucherzähler und Gästebuch:** Live-Zähler und Nachrichten an mich, die ich vorher über `#admin` freigebe (Cloudflare Worker in `worker/`).
 - **Responsive und barrierearm:** Optimiert für Desktop und Smartphone, vollständig per Tastatur bedienbar, Animationen werden bei aktivierter Einstellung „Bewegung reduzieren“ abgeschaltet.
 
 ## Technik
@@ -56,6 +58,7 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 | `js/data/snippets.js` | Code-Beispiele mit Erklärungen |
 | `js/data/galleries.js` | Bilder und Bildunterschriften der Galerien |
 | `img/` | Logo, Vorschaubild `og-image.png` und Screenshots der Projekte |
+| `worker/` | Cloudflare Worker für Besucherzähler und Gästebuch, Einrichtung siehe `worker/README.md` |
 
 Die Termine der Umschulung stehen nur im Zeitstrahl in `index.html` (`data-date`). Fortschritt, Countdown und Terminal lesen sie von dort.
 

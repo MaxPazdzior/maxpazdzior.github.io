@@ -1,8 +1,8 @@
 import { accounts } from "../data/profile.js";
 import { select } from "../utils/dom.js";
+import { workerUrl, workerFetch } from "../utils/worker.js";
 
-// Mitglieder und Online-Zahl des Discord-Servers über die öffentliche Einladungs-API.
-const INVITE_API = "https://discord.com/api/v10/invites/";
+// Mitglieder und Online-Zahl des Discord-Servers, der eigene Worker fragt die Einladungs-API von Discord ab.
 const REFRESH_MS = 5 * 60 * 1000;
 
 let server = null;
@@ -17,7 +17,7 @@ export function describeServer() {
 async function refresh(code, element) {
   if (document.hidden) return;
   try {
-    const response = await fetch(`${INVITE_API}${encodeURIComponent(code)}?with_counts=true`);
+    const response = await workerFetch("/api/discord-server");
     if (!response.ok) return;
     const data = await response.json();
     if (typeof data.approximate_member_count !== "number") return;
@@ -39,7 +39,7 @@ async function refresh(code, element) {
 export function initDiscordServer() {
   const code = accounts.discordInvite.split("/").pop();
   const text = select(".contact-card--discord .contact-text");
-  if (!code || !text) return;
+  if (!code || !text || !workerUrl) return;
 
   const element = document.createElement("p");
   element.className = "server-stats";
