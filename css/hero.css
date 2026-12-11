@@ -559,6 +559,57 @@
   font-size: 13px;
 }
 
+.local-busy {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-line);
+  font-size: 13px;
+}
+
+.local-busy-note {
+  color: var(--color-text-soft);
+}
+
+.local-busy-note i {
+  margin-right: 4px;
+  color: var(--color-accent);
+}
+
+.local-busy-status {
+  color: var(--color-muted);
+}
+
+.local-busy.is-busy .local-busy-status {
+  color: var(--color-yellow);
+}
+
+.local-busy-status b {
+  font-size: 14px;
+}
+
+.local-busy-bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-line);
+}
+
+.local-busy-bar[hidden] {
+  display: none;
+}
+
+.local-busy-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--gradient-logo);
+  transition: width 1s linear;
+}
+
 .local-weather {
   display: inline-flex;
   align-items: center;
