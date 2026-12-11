@@ -1,0 +1,130 @@
+/* Silvester und Neujahr: nur aktiv, wenn js/modules/silvester.js die Elemente einfügt */
+
+.fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fireworks-canvas.is-front {
+  z-index: 46;
+}
+
+.newyear-badge {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #f7a51f55;
+  border-radius: 999px;
+  background: #15181dee;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 40px -20px #000;
+  font: 500 13px var(--font-mono);
+  animation: slide-up 0.6s var(--ease-out);
+}
+
+.newyear-badge button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.newyear-badge-main {
+  padding: 9px 6px 9px 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.newyear-badge-main i {
+  color: var(--color-yellow);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.newyear-badge-main:hover i {
+  transform: rotate(-14deg) scale(1.15);
+}
+
+.newyear-badge-close {
+  padding: 9px 14px 9px 8px;
+  color: var(--color-comment);
+}
+
+.newyear-badge-close:hover {
+  color: var(--color-text);
+}
+
+.newyear-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 47;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.newyear-overlay span {
+  font: 700 clamp(90px, 22vw, 260px) / 1 var(--font-display);
+  letter-spacing: -0.04em;
+  text-shadow: 0 10px 60px #000c;
+}
+
+.newyear-overlay .is-count {
+  color: var(--color-text);
+  opacity: 0.85;
+  animation: newyear-count 1s var(--ease-out) both;
+}
+
+.newyear-overlay .is-year {
+  background: var(--gradient-logo);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 10px 50px #000c);
+  animation: newyear-year 1.2s var(--ease-out) both;
+}
+
+.newyear-overlay.is-leaving {
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+@keyframes newyear-count {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+
+  30% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes newyear-year {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (max-width: 600px) {
+  .newyear-badge {
+    left: 12px;
+    bottom: 12px;
+  }
+}

@@ -10,6 +10,9 @@ import { startHeroEditor } from "./modules/hero-editor.js";
 import { initCommandPalette } from "./modules/command-palette.js";
 import { initRevealAnimations, initScrollTracking, initCursorGlow } from "./modules/effects.js";
 import { isWinterSeason, initWinterTheme } from "./modules/winter.js";
+import { getNewYearMode, initNewYear } from "./modules/silvester.js";
+import { initCardTilt } from "./modules/tilt.js";
+import { initDiscordPresence } from "./modules/presence.js";
 
 document.documentElement.classList.add("js");
 
@@ -26,4 +29,8 @@ initCommandPalette();
 initRevealAnimations();
 initScrollTracking();
 initCursorGlow();
+initCardTilt();
+initDiscordPresence();
 if (isWinterSeason()) initWinterTheme();
+const newYearMode = getNewYearMode();
+if (newYearMode) initNewYear(newYearMode);
