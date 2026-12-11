@@ -144,14 +144,6 @@ html[data-snow-cursor="pointer"] * {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Beim Halten eines Schneeballs keinen Text markieren. Nur am body, nicht an jedem Element:
-   ein Selektor wie "*" ließe das Handy die ganze Seite neu berechnen. */
-.snow-holding body {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
 .snow-pile {
   position: absolute;
   top: 0;

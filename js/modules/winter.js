@@ -855,7 +855,6 @@ function startSnow() {
     }
     Object.assign(held, { pointerId, mode: "roll", surface: target.surface, target: null });
     suppressNextClick = true;
-    root.classList.add("snow-holding");
     setCursor("grabbing");
     return true;
   }
@@ -944,7 +943,6 @@ function startSnow() {
   function release() {
     const ball = held;
     held = null;
-    root.classList.remove("snow-holding");
     setCursor("");
 
     if (ball.mode === "stack") {
@@ -1011,7 +1009,6 @@ function startSnow() {
     if (!touchHold) return;
     clearTimeout(touchHold.timer);
     touchHold = null;
-    root.classList.remove("snow-holding");
   }
 
   function onPointerDown(event) {
@@ -1023,8 +1020,9 @@ function startSnow() {
     if (!target) return;
 
     // Auf dem Handy erst nach kurzem Halten greifen, damit normales Scrollen weiter klappt.
+    // Bewusst keine Klasse am <html> setzen: jede Stiländerung dort zeichnet auf dem Handy
+    // die ganze Seite neu (samt Nordlicht-Unschärfe) und blitzt dabei schwarz auf.
     if (event.pointerType === "touch") {
-      root.classList.add("snow-holding");
       touchHold = {
         id: event.pointerId,
         startX: x,
@@ -1036,7 +1034,6 @@ function startSnow() {
           touchHold = null;
           const again = findTarget(hold.x, hold.y);
           if (again && grab(again, hold.x, hold.id)) navigator.vibrate?.(8);
-          else root.classList.remove("snow-holding");
         }, TOUCH_HOLD_MS),
       };
       return;
@@ -1343,6 +1340,8 @@ function startSnow() {
   // Solange ein Schneeball gehalten wird, darf der Finger nicht die Seite scrollen.
   document.addEventListener("touchmove", (event) => held && event.preventDefault(), { passive: false });
   document.addEventListener("contextmenu", (event) => (held || touchHold) && event.preventDefault());
+  // Beim Halten keinen Text markieren – per Ereignis statt per CSS-Klasse, damit nichts neu gezeichnet wird.
+  document.addEventListener("selectstart", (event) => (held || touchHold) && event.preventDefault());
   // Nach dem Ziehen keinen Link öffnen, auf dem der Schnee zufällig liegt.
   addEventListener(
     "click",
