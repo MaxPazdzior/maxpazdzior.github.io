@@ -120,6 +120,12 @@ console.log("Fertig.");
 step("Worker hochladen");
 const deploy = await wranglerLive(["deploy"]);
 const url = /https:\/\/[\w.-]+\.workers\.dev/.exec(deploy.output)?.[0];
+if (/register a workers\.dev subdomain/i.test(deploy.output)) {
+  const link = /https:\/\/dash\.cloudflare\.com\/\S+\/workers\/onboarding/.exec(deploy.output)?.[0] || "https://dash.cloudflare.com";
+  fail(`Cloudflare braucht einmalig eine workers.dev-Subdomain (Teil der Adresse, z. B. "dropzz").
+  Hier aussuchen: ${link}
+  Danach einfach nochmal: npm run setup`);
+}
 if (!deploy.ok || !url) fail("Hochladen hat nicht geklappt.");
 
 /* ---------- 5. Passwort ---------- */
