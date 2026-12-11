@@ -17,6 +17,7 @@ import { initLocalTime } from "./modules/local-time.js";
 import { initHeroProgress } from "./modules/hero-progress.js";
 import { initDiscordServer } from "./modules/discord-server.js";
 import { initHolidayCountdown } from "./modules/holiday-countdown.js";
+import { initLoveCounter } from "./modules/love-counter.js";
 
 document.documentElement.classList.add("js");
 
@@ -38,6 +39,7 @@ initDiscordPresence();
 initLocalTime();
 initHeroProgress();
 initHolidayCountdown();
+initLoveCounter();
 initDiscordServer();
 if (isWinterSeason()) initWinterTheme();
 const newYearMode = getNewYearMode();
