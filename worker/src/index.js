@@ -116,14 +116,23 @@ async function isAdmin(request, env) {
 // Kurzer Zwischenspeicher, damit nicht jeder Besucher eine eigene Anfrage an Lanyard und Co. auslöst.
 const memory = new Map();
 
-async function cachedJson(url, ttlMs) {
+// Fehler werden ebenfalls kurz gemerkt, damit ein gedrosselter Dienst (z. B. Discord mit 429) nicht weiter angefragt wird.
+async function cachedJson(url, ttlMs, failTtlMs = 30_000) {
   const hit = memory.get(url);
-  if (hit && hit.expires > Date.now()) return hit.data;
-  const response = await fetch(url, { headers: { Accept: "application/json" } });
-  if (!response.ok && response.status !== 404) throw new Error(`${url}: ${response.status}`);
-  const data = await response.json();
-  memory.set(url, { data, expires: Date.now() + ttlMs });
-  return data;
+  if (hit && hit.expires > Date.now()) {
+    if (hit.error) throw hit.error;
+    return hit.data;
+  }
+  try {
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!response.ok && response.status !== 404) throw new Error(`${url}: ${response.status}`);
+    const data = await response.json();
+    memory.set(url, { data, expires: Date.now() + ttlMs });
+    return data;
+  } catch (error) {
+    memory.set(url, { error, expires: Date.now() + failTtlMs });
+    throw error;
+  }
 }
 
 function readPresence(env) {
@@ -144,6 +153,7 @@ function readWeather(env) {
 async function readDiscordServer(env) {
   const data = await cachedJson(
     `https://discord.com/api/v10/invites/${encodeURIComponent(env.DISCORD_INVITE)}?with_counts=true`,
+    5 * 60_000,
     5 * 60_000,
   );
   // Nur die Zahlen weitergeben, nicht die übrigen Angaben aus der Einladung.
