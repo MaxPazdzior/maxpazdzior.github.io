@@ -707,6 +707,16 @@
   color: var(--color-yellow);
 }
 
+.hero-holiday {
+  min-width: 240px;
+  animation-delay: 0.3s;
+}
+
+.hero-holiday .hero-progress-icon {
+  background: #5fd08a1c;
+  color: #5fd08a;
+}
+
 @media (max-width: 600px) {
   .local-time,
   .hero-progress {
