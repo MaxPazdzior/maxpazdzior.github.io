@@ -2,7 +2,8 @@ import { select, selectAll, prefersReducedMotion } from "../utils/dom.js";
 
 const COUNTER_DURATION_MS = 1400;
 const ACTIVE_SECTION_LINE = 0.4;
-const GLOW_FOLLOW_SPEED = 0.08;
+// Entspricht dem früheren Faktor 0,08 pro Bild bei 60 Hz.
+const GLOW_FOLLOW_RATE = 5;
 
 function animateCounter(element) {
   const target = Number(element.dataset.countTo);
@@ -59,16 +60,19 @@ export function initScrollTracking() {
   const toolbox = select("#tools");
   const contact = select("#kontakt");
 
+  let activeLink = -2;
   const update = () => {
+    // Erst alles lesen, dann schreiben – sonst muss der Browser mitten im Scrollen neu layouten.
     const scrollable = document.documentElement.scrollHeight - innerHeight;
-    progressBar.style.transform = `scaleX(${scrollable > 0 ? scrollY / scrollable : 0})`;
-
     let activeIndex = -1;
     sections.forEach((section, index) => {
       if (section && isAboveActiveLine(section)) activeIndex = index;
     });
     if (isAboveActiveLine(toolbox) && !isAboveActiveLine(contact)) activeIndex = -1;
 
+    progressBar.style.transform = `scaleX(${scrollable > 0 ? scrollY / scrollable : 0})`;
+    if (activeIndex === activeLink) return;
+    activeLink = activeIndex;
     navLinks.forEach((link, index) => link.classList.toggle("is-active", index === activeIndex));
   };
 
@@ -89,17 +93,31 @@ export function initCursorGlow() {
   let targetY = innerHeight * 0.3;
   let x = targetX;
   let y = targetY;
+  let frameId = 0;
+  let lastTime = 0;
 
-  addEventListener("pointermove", (event) => {
-    targetX = event.clientX;
-    targetY = event.clientY;
-  }, { passive: true });
-
-  const follow = () => {
-    x += (targetX - x) * GLOW_FOLLOW_SPEED;
-    y += (targetY - y) * GLOW_FOLLOW_SPEED;
-    glow.style.transform = `translate(${x}px,${y}px)`;
-    requestAnimationFrame(follow);
+  // Zeitbasiert statt pro Bild: bei 60, 144 oder 240 Hz folgt das Leuchten gleich schnell.
+  // Hat es den Zeiger erreicht, pausiert die Schleife, bis sich die Maus wieder bewegt.
+  const follow = (now) => {
+    const dt = Math.min(0.1, (now - lastTime) / 1000);
+    lastTime = now;
+    const ease = 1 - Math.exp(-GLOW_FOLLOW_RATE * dt);
+    x += (targetX - x) * ease;
+    y += (targetY - y) * ease;
+    glow.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    frameId = Math.abs(targetX - x) + Math.abs(targetY - y) > 0.3 ? requestAnimationFrame(follow) : 0;
   };
-  follow();
+
+  addEventListener(
+    "pointermove",
+    (event) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (frameId) return;
+      lastTime = performance.now();
+      frameId = requestAnimationFrame(follow);
+    },
+    { passive: true },
+  );
+  glow.style.transform = `translate3d(${x}px,${y}px,0)`;
 }

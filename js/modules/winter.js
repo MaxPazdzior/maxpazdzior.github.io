@@ -526,7 +526,6 @@ function startSnow() {
     padRight: PILE_PAD,
     base: PILE_BASE,
     needsDraw: true,
-    lastDraw: -Infinity,
     docX: NaN,
     docY: NaN,
     shown: false,
@@ -538,7 +537,6 @@ function startSnow() {
   const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, active: false, time: 0 };
   const root = document.documentElement;
   const isTouchDevice = matchMedia("(pointer: coarse)").matches;
-  const SPARKLE_INTERVAL = isTouchDevice ? 0.15 : 0;
   let held = null;
   let suppressNextClick = false;
   let cursorState = "";
@@ -548,6 +546,7 @@ function startSnow() {
   let dpr = 1;
   let visibleSurfaces = [];
   let navBottom = 0;
+  let viewportWidth = root.clientWidth;
 
   function createFlake(spreadOverScreen) {
     const roll = Math.random();
@@ -1024,14 +1023,21 @@ function startSnow() {
   }
 
   function updateSurfaces(dt) {
+    // Erst alle Positionen lesen, danach schreiben. Abwechselnd lesen und schreiben würde den
+    // Browser zwingen, das Layout für jede Karte neu zu berechnen.
     navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
-    visibleSurfaces = [];
+    viewportWidth = root.clientWidth;
+    const measured = [];
     for (const surface of surfaces) {
       if (!surface.revealed) {
         if (surface.element.closest(".reveal:not(.is-visible)")) continue;
         surface.revealed = true;
       }
-      const rect = surface.element.getBoundingClientRect();
+      measured.push([surface, surface.element.getBoundingClientRect()]);
+    }
+
+    visibleSurfaces = [];
+    for (const [surface, rect] of measured) {
       if (rect.width < 60) {
         setPileShown(surface, false);
         continue;
@@ -1081,7 +1087,7 @@ function startSnow() {
     const pileLeft = rect.left + PILE_INSET;
     const pileRight = rect.right - PILE_INSET;
     const padLeft = Math.round(clamp(pileLeft, 4, PILE_PAD));
-    const padRight = Math.round(clamp(root.clientWidth - pileRight, 4, PILE_PAD));
+    const padRight = Math.round(clamp(viewportWidth - pileRight, 4, PILE_PAD));
     const cssWidth = Math.round(pileRight - pileLeft) + padLeft + padRight;
     const cssHeight = surface.base + 4;
     if (cssWidth !== surface.cssWidth || cssHeight !== surface.cssHeight || padLeft !== surface.padLeft) {
@@ -1190,16 +1196,30 @@ function startSnow() {
   }
 
   // Nur neu zeichnen, wenn sich wirklich etwas geändert hat. Jede neu gezeichnete Canvas
-  // muss die Grafikkarte neu hochladen – auf dem Handy führt das beim Scrollen sonst zu
-  // schwarzen, noch nicht gezeichneten Flächen. Das Funkeln läuft dort nur mit wenigen Bildern.
+  // muss die Grafikkarte neu hochladen. Das Glitzern liegt deshalb auf der Schnee-Ebene,
+  // die ohnehin jedes Bild neu gezeichnet wird.
   function drawPileIfNeeded(surface, time) {
     placePileCanvas(surface, surface.rect);
     const animating = surface.objects.some((object) => isAnimating(object, time));
-    if (surface.needsDraw || animating || time - surface.lastDraw >= SPARKLE_INTERVAL) {
-      drawPile(surface, time);
-      surface.lastDraw = time;
-    }
+    if (surface.needsDraw || animating) drawPile(surface, time);
     surface.needsDraw = false;
+  }
+
+  function drawSparkles(time) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#ffffff";
+    for (const surface of visibleSurfaces) {
+      const { heights, step, rect } = surface;
+      for (let i = 3; i < heights.length - 3; i += 5) {
+        const { sparkle, hash } = sparkleAt(surface, i, time);
+        if (sparkle < 0.05) continue;
+        ctx.globalAlpha = surface.alpha * sparkle;
+        const x = surface.left + i * step;
+        const y = rect.top - heights[i] + 1.5 + hash * heights[i] * 0.5;
+        ctx.fillRect(x - 0.6, y - 2, 1.2, 4);
+        ctx.fillRect(x - 2, y - 0.6, 4, 1.2);
+      }
+    }
   }
 
   function drawPile(surface, time) {
@@ -1231,17 +1251,6 @@ function startSnow() {
     ctx.strokeStyle = "rgba(255,255,255,0.9)";
     ctx.lineWidth = 1;
     ctx.stroke();
-
-    ctx.fillStyle = "#ffffff";
-    for (let i = 3; i < heights.length - 3; i += 5) {
-      const { sparkle, hash } = sparkleAt(surface, i, time);
-      if (sparkle < 0.05) continue;
-      ctx.globalAlpha = surface.alpha * sparkle;
-      const x = left + i * step;
-      const y = top - heights[i] + 1.5 + hash * heights[i] * 0.5;
-      ctx.fillRect(x - 0.6, y - 2, 1.2, 4);
-      ctx.fillRect(x - 2, y - 0.6, 4, 1.2);
-    }
 
     if (!surface.objects.length) return;
     // Ab hier in Viewport-Koordinaten zeichnen, verschoben auf die Lage der Canvas.
@@ -1276,6 +1285,7 @@ function startSnow() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     for (const surface of visibleSurfaces) drawPileIfNeeded(surface, time);
+    drawSparkles(time);
     for (const flake of flakes) if (flake.layer === 0) drawFlake(flake);
     for (const flake of flakes) if (flake.layer === 1) drawFlake(flake);
 

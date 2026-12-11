@@ -6,13 +6,16 @@
 
 /* ---------- Nordlichter ---------- */
 
+/* Die weichen Ränder kommen aus Masken statt aus filter: blur(). Eine Unschärfe müsste die
+   Grafikkarte bei jeder Bewegung für jedes Bild neu berechnen, eine Maske kostet fast nichts.
+   Ebenso keine Mischmodi (mix-blend-mode), damit die Ebenen nur verschoben werden. */
 .aurora {
   position: fixed;
   inset: 0;
   z-index: -3;
   overflow: hidden;
   pointer-events: none;
-  mask-image: linear-gradient(180deg, #000 0%, #000d 35%, #0007 70%, #0004 100%);
+  contain: strict;
 }
 
 .aurora i {
@@ -20,10 +23,8 @@
   left: -20vw;
   width: 140vw;
   height: 46vh;
-  border-radius: 50%;
-  filter: blur(46px);
-  mix-blend-mode: screen;
   opacity: var(--aurora-max);
+  mask-image: radial-gradient(closest-side, #000 0%, #0009 45%, transparent 100%);
   will-change: transform, opacity;
   animation:
     aurora-drift var(--aurora-drift) ease-in-out infinite alternate,
@@ -52,8 +53,8 @@
 .aurora i:nth-child(3) {
   --aurora-drift: 27s;
   --aurora-pulse: 5s;
-  --aurora-min: 0.12;
-  --aurora-max: 0.26;
+  --aurora-min: 0.08;
+  --aurora-max: 0.18;
   top: 16vh;
   height: 30vh;
   background: linear-gradient(95deg, transparent 20%, #34ffb0 45%, #ff5fa2 70%, transparent 90%);
@@ -67,14 +68,16 @@
   --aurora-max: 0.55;
   top: -8vh;
   height: 62vh;
-  border-radius: 0;
-  filter: blur(5px);
+  /* Weiche Lichtstreifen direkt als Verlauf statt scharfer Linien mit Unschärfe darüber */
   background: repeating-linear-gradient(
     90deg,
-    #5dffc424 0 2px,
-    transparent 2px 13px,
-    #7cbcff1c 13px 14px,
-    transparent 14px 29px
+    transparent 0,
+    #5dffc41c 3px,
+    transparent 7px,
+    transparent 13px,
+    #7cbcff16 15px,
+    transparent 18px,
+    transparent 29px
   );
   mask-image: radial-gradient(55% 50% at 45% 32%, #000, transparent 75%);
   animation-delay: -5s, -2s;

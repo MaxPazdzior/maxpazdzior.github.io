@@ -46,7 +46,7 @@ function createFireworks() {
   let height = 0;
   let frameId = 0;
   let lastFrame = 0;
-  let idleFrames = 0;
+  let idleTime = 0;
 
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -170,8 +170,9 @@ function createFireworks() {
     draw(dt);
 
     // Nach dem letzten Funken noch kurz weiterlaufen, damit die Schweife verblassen.
-    idleFrames = rockets.length || sparks.length ? 0 : idleFrames + 1;
-    if (idleFrames > 40) {
+    // In Sekunden statt Bildern, damit es bei 144 Hz nicht abgeschnitten wirkt.
+    idleTime = rockets.length || sparks.length ? 0 : idleTime + dt;
+    if (idleTime > 0.7) {
       ctx.clearRect(0, 0, width, height);
       frameId = 0;
       return;
@@ -181,7 +182,7 @@ function createFireworks() {
 
   function start() {
     if (frameId) return;
-    idleFrames = 0;
+    idleTime = 0;
     lastFrame = performance.now();
     frameId = requestAnimationFrame(frame);
   }

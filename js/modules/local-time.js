@@ -1,5 +1,6 @@
 import { profile } from "../data/profile.js";
 import { select } from "../utils/dom.js";
+import { HOLIDAY_START, HOLIDAY_HIDE_AFTER } from "./holiday-countdown.js";
 
 // Uhrzeit bei Max (Deutschland), egal wo die Besucher gerade sind.
 const TIME_ZONE = "Europe/Berlin";
@@ -24,12 +25,34 @@ const WEATHER_CODES = [
 ];
 
 // Umschulung: Mo–Fr von 08:00 bis 16:00 Uhr, in der Zeit bin ich nicht erreichbar.
+// Ausnahmen: Wochenende, gesetzliche Feiertage in NRW und der Urlaub aus holiday-countdown.js.
 const BUSY_START_HOUR = 8;
 const BUSY_END_HOUR = 16;
+
+// Gesetzliche Feiertage in Nordrhein-Westfalen
+const FIXED_HOLIDAYS = {
+  "1-1": "Neujahr",
+  "5-1": "Tag der Arbeit",
+  "10-3": "Tag der Deutschen Einheit",
+  "11-1": "Allerheiligen",
+  "12-25": "Weihnachten",
+  "12-26": "Weihnachten",
+};
+// Bewegliche Feiertage, in Tagen nach Ostersonntag
+const EASTER_HOLIDAYS = [
+  [-2, "Karfreitag"],
+  [1, "Ostermontag"],
+  [39, "Christi Himmelfahrt"],
+  [50, "Pfingstmontag"],
+  [60, "Fronleichnam"],
+];
 
 const timeFormat = new Intl.DateTimeFormat("de-DE", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" });
 const partsFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
   hour: "numeric",
   minute: "numeric",
   second: "numeric",
@@ -39,20 +62,52 @@ const partsFormat = new Intl.DateTimeFormat("en-US", {
 
 const pad = (value) => String(value).padStart(2, "0");
 
+/** Ostersonntag nach der Gaußschen Osterformel (anonymer gregorianischer Algorithmus), als UTC-Zeitstempel. */
+function easterSunday(year) {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(year, month - 1, day);
+}
+
+function holidayName(year, month, day) {
+  const fixed = FIXED_HOLIDAYS[`${month}-${day}`];
+  if (fixed) return fixed;
+  const daysAfterEaster = Math.round((Date.UTC(year, month - 1, day) - easterSunday(year)) / 86_400_000);
+  return EASTER_HOLIDAYS.find(([offset]) => offset === daysAfterEaster)?.[1] ?? null;
+}
+
 function localParts(date) {
   const parts = Object.fromEntries(partsFormat.formatToParts(date).map((part) => [part.type, part.value]));
+  const isWeekend = parts.weekday === "Sat" || parts.weekday === "Sun";
+  const holiday = holidayName(Number(parts.year), Number(parts.month), Number(parts.day));
+  const onVacation = date >= HOLIDAY_START && date < HOLIDAY_HIDE_AFTER;
+  // Warum heute keine Umschulung ist – oder null an einem normalen Werktag.
+  const dayOff = isWeekend ? "Wochenende" : holiday ? `Feiertag (${holiday})` : onVacation ? "Urlaub" : null;
   return {
     hour: Number(parts.hour),
     minute: Number(parts.minute),
     second: Number(parts.second),
-    isWeekend: parts.weekday === "Sat" || parts.weekday === "Sun",
+    isWeekend,
+    dayOff,
   };
 }
 
-function guessActivity({ hour, isWeekend }) {
+function guessActivity({ hour, dayOff, isWeekend }) {
   if (hour < 6) return { icon: "fa-solid fa-moon", text: "schläft hoffentlich" };
-  if (isWeekend) {
-    if (hour < 11) return { icon: "fa-solid fa-mug-hot", text: "Wochenende, erstmal Kaffee" };
+  if (dayOff) {
+    if (hour < 11) return { icon: "fa-solid fa-mug-hot", text: `${isWeekend ? "Wochenende" : "frei"}, erstmal Kaffee` };
     if (hour < 18) return { icon: "fa-solid fa-cubes", text: "Lego, Backen oder ein neues Projekt" };
     if (hour < 23) return { icon: "fa-solid fa-gamepad", text: "wahrscheinlich am Zocken" };
     return { icon: "fa-solid fa-crosshairs", text: "nur noch eine Runde Siege …" };
@@ -65,12 +120,15 @@ function guessActivity({ hour, isWeekend }) {
 }
 
 // Werktags 08:00–16:00 Uhr: nicht erreichbar, mit Countdown bis 16:00 Uhr.
+// Am Wochenende, an Feiertagen und im Urlaub: den ganzen Tag erreichbar.
 function describeAvailability(parts) {
-  const { hour, minute, second, isWeekend } = parts;
+  const { hour, minute, second, isWeekend, dayOff } = parts;
   const activity = guessActivity(parts);
 
-  if (isWeekend || hour < BUSY_START_HOUR || hour >= BUSY_END_HOUR) {
-    const hint = isWeekend ? "" : hour < BUSY_START_HOUR ? " · ab 08:00 Uhr in der Umschulung" : "";
+  if (dayOff || hour < BUSY_START_HOUR || hour >= BUSY_END_HOUR) {
+    let hint = "";
+    if (dayOff && !isWeekend) hint = ` · ${dayOff}`;
+    else if (!dayOff && hour < BUSY_START_HOUR) hint = " · ab 08:00 Uhr in der Umschulung";
     return { busy: false, activity, text: `Erreichbar · ${activity.text}${hint}` };
   }
 

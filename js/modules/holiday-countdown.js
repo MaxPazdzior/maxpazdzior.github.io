@@ -1,9 +1,10 @@
 import { select } from "../utils/dom.js";
 
 // Countdown bis zum Weihnachtsurlaub (deutsche Zeit, Winterzeit = +01:00).
-const HOLIDAY_START = new Date("2026-12-18T00:00:00+01:00");
-// Danach verschwindet die Karte wieder.
-const HOLIDAY_HIDE_AFTER = new Date("2027-01-04T00:00:00+01:00");
+// Wird auch von der Ortszeit-Karte genutzt: im Urlaub gibt es dort keinen Umschulungs-Countdown.
+export const HOLIDAY_START = new Date("2026-12-18T00:00:00+01:00");
+// Erster Umschulungstag nach dem Urlaub. Danach verschwindet die Karte wieder.
+export const HOLIDAY_HIDE_AFTER = new Date("2027-01-04T00:00:00+01:00");
 
 const UNITS = [
   { label: "Tage", seconds: 86400 },

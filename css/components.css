@@ -267,16 +267,33 @@
   transition-timing-function: ease-out;
 }
 
+/* Der Lichtschein ist ein fester Kreis, der nur per transform verschoben wird.
+   Ein Verlauf mit wechselnder Position müsste bei jeder Mausbewegung neu gemalt werden. */
 .tilt-sheen {
   position: absolute;
   inset: 0;
   z-index: 1;
+  overflow: hidden;
   border-radius: inherit;
   opacity: 0;
   pointer-events: none;
-  background: radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), #ffffff1f, transparent 55%);
-  mix-blend-mode: screen;
   transition: opacity 0.4s;
+}
+
+.tilt-sheen::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 600px;
+  height: 600px;
+  margin: -300px 0 0 -300px;
+  background: radial-gradient(closest-side, #ffffff1f, #ffffff0c 45%, transparent);
+  transform: translate3d(var(--sheen-x, 50%), var(--sheen-y, 50%), 0);
+}
+
+.tilt-card.is-tilting .tilt-sheen::before {
+  will-change: transform;
 }
 
 .tilt-card.is-tilting .tilt-sheen {
