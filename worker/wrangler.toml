@@ -21,4 +21,4 @@ WEATHER_LONGITUDE = "7.0857"
 binding = "DB"
 database_name = "gaestebuch"
 # Wird von "npm run setup" automatisch eingetragen. Die Datenbank liegt fest in der EU (--jurisdiction=eu).
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "69483d69-4013-4e3e-99e7-600852fd3b06"
