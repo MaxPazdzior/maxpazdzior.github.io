@@ -9,6 +9,21 @@ const BURST_HEARTS = 8;
 const UNITS = ["Jahre", "Monate", "Tage", "Std", "Min", "Sek"];
 const numberFormat = new Intl.NumberFormat("de-DE");
 
+// Zum Ausprobieren ein anderes Datum vortäuschen, z. B. ?heute=2027-09-29 (Jahrestag)
+// oder ?heute=2027-01-29 (Monatstag). Die Uhrzeit bleibt die echte.
+const DATE_OFFSET_MS = (() => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(new URLSearchParams(location.search).get("heute") || "");
+  if (!match) return 0;
+  const real = new Date();
+  const fake = new Date(real);
+  fake.setFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return fake - real;
+})();
+
+function currentDate() {
+  return new Date(Date.now() + DATE_OFFSET_MS);
+}
+
 function daysInMonth(year, month) {
   return new Date(year, month + 1, 0).getDate();
 }
@@ -39,6 +54,26 @@ function elapsedSince(start, now) {
     now.getMinutes(),
     now.getSeconds(),
   ];
+}
+
+/** Welcher besondere Tag heute ist: Jahrestag, Monatstag oder keiner. */
+function specialDay(now) {
+  const [years, months, days] = elapsedSince(TOGETHER_SINCE, now);
+  const totalMonths = years * 12 + months;
+  if (days !== 0 || totalMonths === 0) return null;
+  return months === 0 ? { kind: "anniversary", count: years } : { kind: "monthiversary", count: totalMonths };
+}
+
+/** Am Jahrestag regnet es Herzen statt Schnee (siehe main.js). */
+export function isAnniversaryToday() {
+  return specialDay(currentDate())?.kind === "anniversary";
+}
+
+function nextAnniversary(now) {
+  let year = now.getFullYear();
+  if (new Date(year, TOGETHER_SINCE.getMonth(), TOGETHER_SINCE.getDate()) <= now) year++;
+  const date = new Date(year, TOGETHER_SINCE.getMonth(), TOGETHER_SINCE.getDate());
+  return { number: year - TOGETHER_SINCE.getFullYear(), days: calendarDaysBetween(now, date) };
 }
 
 function burstHearts(card, x, y) {
@@ -82,20 +117,57 @@ export function initLoveCounter() {
       <span class="holiday-units love-units">
         ${UNITS.map((unit) => `<span><b>–</b><small>${unit}</small></span>`).join("")}
       </span>
-      <small class="love-total"></small>
+      <small class="love-line love-total"></small>
+      <small class="love-line love-next"><i class="fa-solid fa-heart-circle-check" aria-hidden="true"></i><span></span></small>
     </span>`;
   row.appendChild(card);
 
   const values = [...card.querySelectorAll(".love-units b")];
   const total = select(".love-total", card);
+  const next = select(".love-next span", card);
+  const nextIcon = select(".love-next i", card);
+  let celebrated = "";
+
+  // Einmal pro besonderem Tag ein paar Herzen aus dem Herz-Icon, sobald die Karte sichtbar ist.
+  const celebrate = () => {
+    if (prefersReducedMotion) return;
+    setTimeout(() => {
+      const icon = select(".love-icon", card).getBoundingClientRect();
+      const bounds = card.getBoundingClientRect();
+      burstHearts(card, icon.left - bounds.left + icon.width / 2, icon.top - bounds.top + icon.height / 2);
+    }, 900);
+  };
 
   const tick = () => {
-    const now = new Date();
+    const now = currentDate();
     elapsedSince(TOGETHER_SINCE, now).forEach((amount, index) => {
       values[index].textContent = index < 3 ? String(amount) : String(amount).padStart(2, "0");
     });
-    const days = calendarDaysBetween(TOGETHER_SINCE, now);
-    total.textContent = `Schon ${numberFormat.format(days)} gemeinsame Tage und es werden jeden Tag mehr`;
+    const days = numberFormat.format(calendarDaysBetween(TOGETHER_SINCE, now));
+    const special = specialDay(now);
+    const upcoming = nextAnniversary(now);
+
+    if (special?.kind === "anniversary") {
+      total.textContent = `Heute ist unser ${special.count}. Jahrestag! Alles Liebe, ${PARTNER}`;
+      next.textContent = `Schon ${days} gemeinsame Tage`;
+    } else if (special?.kind === "monthiversary") {
+      total.textContent = `Alles Liebe zum ${special.count}. Monatstag, ${PARTNER}!`;
+      next.textContent = `Noch ${numberFormat.format(upcoming.days)} Tage bis zum ${upcoming.number}. Jahrestag`;
+    } else {
+      total.textContent = `Schon ${days} gemeinsame Tage und es werden jeden Tag mehr`;
+      next.textContent =
+        upcoming.days === 1
+          ? `Morgen ist unser ${upcoming.number}. Jahrestag!`
+          : `Noch ${numberFormat.format(upcoming.days)} Tage bis zum ${upcoming.number}. Jahrestag`;
+    }
+    nextIcon.className = `fa-solid ${special?.kind === "anniversary" ? "fa-champagne-glasses" : "fa-heart-circle-check"}`;
+    card.classList.toggle("is-special", Boolean(special));
+    card.classList.toggle("is-anniversary", special?.kind === "anniversary");
+
+    const key = special ? `${special.kind}-${special.count}` : "";
+    if (key && key !== celebrated) celebrate();
+    celebrated = key;
+
     setTimeout(tick, 1000 - (Date.now() % 1000) + 20);
   };
   tick();

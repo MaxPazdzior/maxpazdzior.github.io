@@ -818,8 +818,75 @@ a.hero-card:hover {
   color: #ffe0ec;
 }
 
-.hero-love .love-total {
+.hero-love .love-line {
   color: #e9a6c2;
+}
+
+.hero-love .love-next {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: -3px;
+}
+
+.love-next i {
+  flex: none;
+  color: #ff6fa5;
+  font-size: 12px;
+}
+
+.love-next span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Monatstag und Jahrestag: Gruß hervorheben und die Karte sanft leuchten lassen.
+   Das Leuchten ist ein eigenes Element mit opacity-Animation, damit nichts neu gemalt wird. */
+.hero-love.is-special .love-total {
+  color: #ffd3e4;
+  font-weight: 600;
+}
+
+.hero-love.is-special::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px #ff6fa5aa,
+    inset 0 0 34px #ff6fa540;
+  animation: love-glow 2.4s ease-in-out infinite alternate;
+}
+
+.hero-love.is-anniversary::after {
+  box-shadow:
+    inset 0 0 0 1px #ffc2d6,
+    inset 0 0 46px #ff6fa566;
+}
+
+/* Am Jahrestag steigen die Herzchen in der Karte schneller auf */
+.hero-love.is-anniversary .love-hearts i {
+  animation-duration: calc(var(--duration) * 0.6);
+}
+
+@keyframes love-glow {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Herzregen am Jahrestag, liegt wie der Schnee über der Seite */
+.heart-rain {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  pointer-events: none;
 }
 
 .love-burst {

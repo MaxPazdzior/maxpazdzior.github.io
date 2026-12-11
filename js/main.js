@@ -17,7 +17,8 @@ import { initLocalTime } from "./modules/local-time.js";
 import { initHeroProgress } from "./modules/hero-progress.js";
 import { initDiscordServer } from "./modules/discord-server.js";
 import { initHolidayCountdown } from "./modules/holiday-countdown.js";
-import { initLoveCounter } from "./modules/love-counter.js";
+import { initLoveCounter, isAnniversaryToday } from "./modules/love-counter.js";
+import { initHeartRain } from "./modules/heart-rain.js";
 
 document.documentElement.classList.add("js");
 
@@ -41,6 +42,8 @@ initHeroProgress();
 initHolidayCountdown();
 initLoveCounter();
 initDiscordServer();
-if (isWinterSeason()) initWinterTheme();
+// Am Jahrestag (29.09.) regnet es Herzen statt Schnee.
+if (isAnniversaryToday()) initHeartRain();
+else if (isWinterSeason()) initWinterTheme();
 const newYearMode = getNewYearMode();
 if (newYearMode) initNewYear(newYearMode);
