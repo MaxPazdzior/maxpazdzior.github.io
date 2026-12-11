@@ -523,7 +523,11 @@ function startSnow() {
     ctx: null,
     cssWidth: 0,
     cssHeight: 0,
+    padLeft: PILE_PAD,
+    padRight: PILE_PAD,
     base: PILE_BASE,
+    needsDraw: true,
+    lastDraw: -Infinity,
     docX: NaN,
     docY: NaN,
     shown: false,
@@ -534,6 +538,8 @@ function startSnow() {
   const fallingBalls = [];
   const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, active: false, time: 0 };
   const root = document.documentElement;
+  const isTouchDevice = matchMedia("(pointer: coarse)").matches;
+  const SPARKLE_INTERVAL = isTouchDevice ? 0.15 : 0;
   let held = null;
   let touchHold = null;
   let suppressNextClick = false;
@@ -580,17 +586,20 @@ function startSnow() {
     width = innerWidth;
     height = innerHeight;
     // Auf dem Handy ändert sich die Höhe beim Ein-/Ausblenden der Adressleiste ständig.
-    // Den Puffer nur neu anlegen, wenn er wirklich zu klein ist – das spart Ruckler beim Scrollen.
-    if (width !== canvasWidth || height > canvasHeight || dpr !== canvasDpr) {
+    // Den Puffer daher gleich so hoch wie den ganzen Bildschirm anlegen und nur neu anlegen,
+    // wenn er wirklich zu klein ist – ein neu angelegtes Canvas blitzt auf dem Handy schwarz auf.
+    const neededHeight = isTouchDevice ? Math.max(height, screen.height || 0) : height;
+    if (width !== canvasWidth || neededHeight > canvasHeight || dpr !== canvasDpr) {
       const sameWidth = width === canvasWidth;
+      // Die Haufen-Canvas hängen nur von der Pixeldichte ab, nicht von der Fenstergröße.
+      if (dpr !== canvasDpr) for (const surface of surfaces) surface.cssWidth = 0;
       canvasWidth = width;
-      canvasHeight = sameWidth ? Math.max(height, canvasHeight) : height;
+      canvasHeight = sameWidth ? Math.max(neededHeight, canvasHeight) : neededHeight;
       canvasDpr = dpr;
       canvas.width = Math.round(canvasWidth * dpr);
       canvas.height = Math.round(canvasHeight * dpr);
       canvas.style.width = `${canvasWidth}px`;
       canvas.style.height = `${canvasHeight}px`;
-      for (const surface of surfaces) surface.cssWidth = 0;
     }
     const target = Math.round(Math.min(260, Math.max(70, (width * height) / 6500)));
     while (flakes.length < target) flakes.push(createFlake(true));
@@ -727,7 +736,11 @@ function startSnow() {
   }
 
   function objectPosition(surface, object) {
-    object.offset = clamp(object.offset, PILE_INSET, surface.rect.width - PILE_INSET);
+    // Schneemänner so weit nach innen schieben, dass die Arme noch auf die Canvas passen.
+    const reach = object.type === "snowman" ? object.body * 1.75 : object.r;
+    const min = PILE_INSET + Math.max(0, reach - surface.padLeft);
+    const max = surface.rect.width - PILE_INSET - Math.max(0, reach - surface.padRight);
+    object.offset = min <= max ? clamp(object.offset, min, max) : surface.rect.width / 2;
     const x = surface.rect.left + object.offset;
     return { x, ground: groundAt(surface, x) };
   }
@@ -736,9 +749,13 @@ function startSnow() {
     return surfaces.reduce((sum, surface) => sum + surface.objects.length, fallingBalls.length);
   }
 
+  // Platz über dem Haufen: beim ersten Ball gleich für den größten Schneemann anlegen und nie
+  // wieder verkleinern. So wird die Canvas beim Bauen nicht ständig neu angelegt.
+  const OBJECT_HEADROOM = Math.ceil(objectHeight({ type: "snowman", body: BALL_MAX, head: BALL_MAX * 0.75 })) + 4;
+
   function updateHeadroom(surface) {
-    const tallest = surface.objects.reduce((most, object) => Math.max(most, objectHeight(object)), 0);
-    surface.base = PILE_BASE + (tallest ? Math.ceil(tallest) + 4 : 0);
+    if (surface.objects.length) surface.base = Math.max(surface.base, PILE_BASE + OBJECT_HEADROOM);
+    surface.needsDraw = true;
   }
 
   function addObject(surface, object) {
@@ -1064,8 +1081,14 @@ function startSnow() {
       surface.rect = rect;
       surface.left = rect.left + PILE_INSET;
       surface.step = pileWidth / (columns - 1);
-      surface.alpha = Math.min(1, surface.alpha + dt * 1.2);
-      if (surface.dirty) surface.dirty = settlePile(surface.heights, surface.step);
+      if (surface.alpha < 1) {
+        surface.alpha = Math.min(1, surface.alpha + dt * 1.2);
+        surface.needsDraw = true;
+      }
+      if (surface.dirty) {
+        surface.needsDraw = true;
+        surface.dirty = settlePile(surface.heights, surface.step);
+      }
       visibleSurfaces.push(surface);
     }
   }
@@ -1081,23 +1104,32 @@ function startSnow() {
   function setPileShown(surface, shown) {
     if (!surface.canvas || surface.shown === shown) return;
     surface.shown = shown;
+    surface.needsDraw = true;
     surface.canvas.style.display = shown ? "" : "none";
   }
 
   // Position im Dokument (nicht im Viewport): ändert sich beim Scrollen nicht,
   // daher bewegt der Browser das Canvas ohne Verzögerung mit der Seite.
   function placePileCanvas(surface, rect) {
-    const cssWidth = Math.round(rect.width - PILE_INSET * 2 + PILE_PAD * 2);
+    // Seitlicher Platz für Schneemann-Arme, aber nie über den Bildschirmrand hinaus.
+    const pileLeft = rect.left + PILE_INSET;
+    const pileRight = rect.right - PILE_INSET;
+    const padLeft = Math.round(clamp(pileLeft, 4, PILE_PAD));
+    const padRight = Math.round(clamp(root.clientWidth - pileRight, 4, PILE_PAD));
+    const cssWidth = Math.round(pileRight - pileLeft) + padLeft + padRight;
     const cssHeight = surface.base + 4;
-    if (cssWidth !== surface.cssWidth || cssHeight !== surface.cssHeight) {
+    if (cssWidth !== surface.cssWidth || cssHeight !== surface.cssHeight || padLeft !== surface.padLeft) {
       surface.cssWidth = cssWidth;
       surface.cssHeight = cssHeight;
+      surface.padLeft = padLeft;
+      surface.padRight = padRight;
       surface.canvas.width = Math.round(cssWidth * dpr);
       surface.canvas.height = Math.round(cssHeight * dpr);
       surface.canvas.style.width = `${cssWidth}px`;
       surface.canvas.style.height = `${cssHeight}px`;
+      surface.needsDraw = true;
     }
-    const docX = Math.round((rect.left + scrollX + PILE_INSET - PILE_PAD) * 2) / 2;
+    const docX = Math.round((pileLeft + scrollX - padLeft) * 2) / 2;
     const docY = Math.round((rect.top + scrollY - surface.base) * 2) / 2;
     if (docX !== surface.docX || docY !== surface.docY) {
       surface.docX = docX;
@@ -1181,11 +1213,33 @@ function startSnow() {
     ctx.drawImage(flake.sprite, -half, -half, flake.size, flake.size);
   }
 
-  function drawPile(surface, time) {
+  function sparkleAt(surface, i, time) {
+    if (surface.heights[i] < 2.5) return { sparkle: 0, hash: 0 };
+    const hash = ((i * 9301 + surface.index * 49297) % 233280) / 233280;
+    return { sparkle: Math.max(0, Math.sin(time * (1.2 + hash * 2) + hash * 60)) ** 12, hash };
+  }
+
+  function isAnimating(object, time) {
+    return object.type === "snowman" && (time - object.born < 1.2 || time - object.wobble < 2.5);
+  }
+
+  // Nur neu zeichnen, wenn sich wirklich etwas geändert hat. Jede neu gezeichnete Canvas
+  // muss die Grafikkarte neu hochladen – auf dem Handy führt das beim Scrollen sonst zu
+  // schwarzen, noch nicht gezeichneten Flächen. Das Funkeln läuft dort nur mit wenigen Bildern.
+  function drawPileIfNeeded(surface, time) {
     placePileCanvas(surface, surface.rect);
+    const animating = surface.objects.some((object) => isAnimating(object, time));
+    if (surface.needsDraw || animating || time - surface.lastDraw >= SPARKLE_INTERVAL) {
+      drawPile(surface, time);
+      surface.lastDraw = time;
+    }
+    surface.needsDraw = false;
+  }
+
+  function drawPile(surface, time) {
     const { heights, step } = surface;
     const ctx = surface.ctx;
-    const left = PILE_PAD;
+    const left = surface.padLeft;
     const top = surface.base;
     const right = left + step * (heights.length - 1);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1214,9 +1268,7 @@ function startSnow() {
 
     ctx.fillStyle = "#ffffff";
     for (let i = 3; i < heights.length - 3; i += 5) {
-      if (heights[i] < 2.5) continue;
-      const hash = ((i * 9301 + surface.index * 49297) % 233280) / 233280;
-      const sparkle = Math.max(0, Math.sin(time * (1.2 + hash * 2) + hash * 60)) ** 12;
+      const { sparkle, hash } = sparkleAt(surface, i, time);
       if (sparkle < 0.05) continue;
       ctx.globalAlpha = surface.alpha * sparkle;
       const x = left + i * step;
@@ -1257,7 +1309,7 @@ function startSnow() {
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    for (const surface of visibleSurfaces) drawPile(surface, time);
+    for (const surface of visibleSurfaces) drawPileIfNeeded(surface, time);
     for (const flake of flakes) if (flake.layer === 0) drawFlake(flake);
     for (const flake of flakes) if (flake.layer === 1) drawFlake(flake);
 

@@ -111,15 +111,14 @@
 }
 
 /* Schneehaufen scrollen als Teil des Dokuments mit den Karten mit.
-   Seitlich abschneiden, damit breite Haufen-Canvas keinen horizontalen Scrollbalken erzeugen. */
+   Die Canvas bleiben selbst im Bildschirm (siehe placePileCanvas), daher kein Abschneiden nötig. */
 .snow-piles {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 44;
-  width: 100%;
+  width: 0;
   height: 0;
-  overflow-x: clip;
   pointer-events: none;
 }
 
