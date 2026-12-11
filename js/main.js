@@ -15,6 +15,7 @@ import { initCardTilt } from "./modules/tilt.js";
 import { initDiscordPresence } from "./modules/presence.js";
 import { initLocalTime } from "./modules/local-time.js";
 import { initHeroProgress } from "./modules/hero-progress.js";
+import { initCodingTime } from "./modules/coding-time.js";
 import { initDiscordServer } from "./modules/discord-server.js";
 
 document.documentElement.classList.add("js");
@@ -36,6 +37,7 @@ initCardTilt();
 initDiscordPresence();
 initLocalTime();
 initHeroProgress();
+initCodingTime();
 initDiscordServer();
 if (isWinterSeason()) initWinterTheme();
 const newYearMode = getNewYearMode();

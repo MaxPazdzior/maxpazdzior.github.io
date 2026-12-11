@@ -30,6 +30,14 @@ export const accounts = {
   twitch: "therealdropzz",
 };
 
+// WakaTime: Benutzername und die zwei JSON-Share-Links (wakatime.com/share/embed).
+// Leer = keine Coding-Zeit-Anzeige.
+export const wakatime = {
+  user: "",
+  activity: "", // "Coding Activity", Format JSON, letzte 7 Tage
+  languages: "", // "Languages", Format JSON, letzte 7 Tage
+};
+
 export const heroProfile = {
   name: profile.name,
   alias: profile.alias,
