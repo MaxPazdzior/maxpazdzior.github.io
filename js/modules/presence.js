@@ -29,7 +29,7 @@ function formatElapsed(startMs) {
 
 function currentActivity(data) {
   if (data.listening_to_spotify && data.spotify) {
-    const { song, artist, album_art_url: art, track_id: trackId, timestamps } = data.spotify;
+    const { song, artist, album_art_url: art, track_id: trackId } = data.spotify;
     return {
       kind: "spotify",
       icon: "fa-brands fa-spotify",
@@ -37,7 +37,6 @@ function currentActivity(data) {
       art: art?.startsWith(SPOTIFY_ART_PREFIX) ? art : null,
       link: trackId ? `https://open.spotify.com/track/${encodeURIComponent(trackId)}` : null,
       start: null,
-      end: timestamps?.end,
     };
   }
   const game = data.activities?.find((activity) => activity.type === ACTIVITY_PLAYING);

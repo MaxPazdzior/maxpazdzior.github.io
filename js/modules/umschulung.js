@@ -1,4 +1,4 @@
-import { select, selectAll, onFirstVisible } from "../utils/dom.js";
+import { select, selectAll, onFirstVisible, restartAnimation } from "../utils/dom.js";
 import { today, parseDate, daysBetween, formatDate } from "../utils/dates.js";
 
 const timeline = select("#timeline");
@@ -57,6 +57,42 @@ function calculateTimelineFill() {
   return fill;
 }
 
+const COUNTDOWN_UNITS = [
+  { label: "Tage", ms: 24 * 60 * 60 * 1000 },
+  { label: "Std", ms: 60 * 60 * 1000 },
+  { label: "Min", ms: 60 * 1000 },
+  { label: "Sek", ms: 1000 },
+];
+
+function startExamCountdown(element, label, examDate) {
+  element.classList.add("countdown");
+  element.innerHTML = COUNTDOWN_UNITS.map(
+    (unit) => `<span class="countdown-unit"><span class="countdown-value">–</span><small>${unit.label}</small></span>`,
+  ).join("");
+  const values = selectAll(".countdown-value", element);
+
+  const tick = () => {
+    let remaining = examDate - Date.now();
+    if (remaining <= 0) {
+      element.classList.remove("countdown");
+      element.textContent = "geschafft";
+      label.textContent = `Erste IHK-Prüfung am ${formatDate(examDate)}`;
+      return;
+    }
+    COUNTDOWN_UNITS.forEach((unit, index) => {
+      const amount = Math.floor(remaining / unit.ms);
+      remaining -= amount * unit.ms;
+      const text = index === 0 ? String(amount) : String(amount).padStart(2, "0");
+      if (values[index].textContent !== text) {
+        values[index].textContent = text;
+        restartAnimation(values[index], "is-flipping");
+      }
+    });
+    setTimeout(tick, 1000 - (Date.now() % 1000) + 20);
+  };
+  tick();
+}
+
 function renderProgressCards() {
   const { currentDay, totalDays, percent, daysUntilExam, startDate, examDate } = trainingProgress;
   const hasStarted = currentDay > 0;
@@ -67,10 +103,15 @@ function renderProgressCards() {
     ? "Tage der Umschulung"
     : `Die Umschulung startet am ${formatDate(startDate)}`;
   select("#progress-percent").textContent = `${percent} %`;
-  select("#progress-exam").textContent = examAhead ? String(daysUntilExam) : "geschafft";
-  select("#progress-exam-label").textContent = examAhead
-    ? `Tage bis zur ersten IHK-Prüfung am ${formatDate(examDate)}`
-    : `Erste IHK-Prüfung am ${formatDate(examDate)}`;
+  const examValue = select("#progress-exam");
+  const examLabel = select("#progress-exam-label");
+  if (examAhead) {
+    examLabel.textContent = `bis zur ersten IHK-Prüfung am ${formatDate(examDate)}`;
+    startExamCountdown(examValue, examLabel, examDate);
+  } else {
+    examValue.textContent = "geschafft";
+    examLabel.textContent = `Erste IHK-Prüfung am ${formatDate(examDate)}`;
+  }
 }
 
 export function initTimeline() {

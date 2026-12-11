@@ -127,3 +127,126 @@
     grid-column: auto;
   }
 }
+
+/* ---------- Discord-Live-Status (Lanyard) ---------- */
+
+.contact-card--discord {
+  --presence-color: #80848e;
+}
+
+.contact-card--discord[data-presence="online"] {
+  --presence-color: #23a55a;
+}
+
+.contact-card--discord[data-presence="idle"] {
+  --presence-color: #f0b232;
+}
+
+.contact-card--discord[data-presence="dnd"] {
+  --presence-color: #f23f43;
+}
+
+.presence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 2px 9px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: 12.5px;
+  vertical-align: 2px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.presence-pill.is-ready {
+  opacity: 1;
+}
+
+.presence-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--presence-color);
+}
+
+[data-presence="online"] .presence-dot {
+  box-shadow: 0 0 0 0 #23a55a88;
+  animation: presence-ping 2s infinite;
+}
+
+.presence-activity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: #ffffff06;
+  animation: fade-in 0.4s ease;
+}
+
+.presence-activity[hidden] {
+  display: none;
+}
+
+.presence-activity[href]:hover {
+  border-color: #ffffff30;
+}
+
+.presence-art {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.presence-art[hidden] {
+  display: none;
+}
+
+.presence-icon {
+  flex: none;
+  width: 20px;
+  color: var(--brand-color);
+  text-align: center;
+}
+
+.presence-activity[data-kind="spotify"] .presence-icon {
+  color: #1ed760;
+}
+
+.presence-art:not([hidden]) + .presence-icon {
+  display: none;
+}
+
+.presence-text {
+  display: grid;
+  min-width: 0;
+}
+
+.presence-text b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.presence-text small:empty {
+  display: none;
+}
+
+@keyframes presence-ping {
+  70% {
+    box-shadow: 0 0 0 7px #23a55a00;
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 #23a55a00;
+  }
+}
