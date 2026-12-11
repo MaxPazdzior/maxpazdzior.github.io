@@ -377,7 +377,7 @@
 .metric .countdown {
   display: flex;
   align-items: flex-start;
-  gap: 4px;
+  gap: 6px;
   font-size: clamp(24px, 2.6vw, 34px);
   font-variant-numeric: tabular-nums;
 }
@@ -388,36 +388,34 @@
   font-size: inherit;
 }
 
-.countdown-unit {
-  display: flex !important;
+.metric .countdown-unit {
+  position: relative;
+  display: flex;
   flex-direction: column;
   align-items: center;
+  padding-left: 12px;
   perspective: 300px;
+}
+
+.metric .countdown-unit:first-child {
+  padding-left: 0;
 }
 
 .countdown-unit + .countdown-unit::before {
   content: ":";
   position: absolute;
-  margin-left: -9px;
+  top: 0;
+  left: 0;
   color: var(--color-comment);
 }
 
-.countdown-unit {
-  position: relative;
-  padding-left: 8px;
-}
-
-.countdown-unit:first-child {
-  padding-left: 0;
-}
-
-.countdown-value {
-  display: inline-block !important;
+.metric .countdown-value {
+  display: inline-block;
   min-width: 1.25em;
   text-align: center;
 }
 
-.countdown-unit:first-child .countdown-value {
+.metric .countdown-unit:first-child .countdown-value {
   min-width: 0;
 }
 
