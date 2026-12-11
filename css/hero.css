@@ -1077,6 +1077,11 @@ a.hero-card:hover {
   contain: size;
 }
 
+/* Beim Schreiben darf die Karte wachsen, damit das Formular ganz hineinpasst. */
+.hero-guestbook.is-writing {
+  contain: none;
+}
+
 .guestbook-head {
   display: flex;
   align-items: center;
@@ -1275,10 +1280,11 @@ a.hero-card:hover {
   border-color: var(--color-blue);
 }
 
+/* Das Feld darf nicht unter die Mindesthöhe der Textarea schrumpfen,
+   sonst ragt sie über den Hinweis darunter. */
 .guestbook-field--text {
   flex: 1;
-  grid-template-rows: auto minmax(0, 1fr);
-  min-height: 0;
+  grid-template-rows: auto minmax(70px, 1fr);
 }
 
 .guestbook-field textarea {
