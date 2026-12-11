@@ -26,7 +26,9 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 - **Code-Beispiele:** Auszüge aus echten Projekten mit Syntax-Highlighting.
 - **Live-Fortschritt der Umschulung:** Zeitleiste und Kennzahlen werden anhand des aktuellen Datums berechnet.
 - **Discord-Live-Status:** Zeigt über [Lanyard](https://github.com/Phineas/lanyard) alle gleichzeitigen Aktivitäten, z. B. Spotify und VS Code.
-- **Besucherzähler und Gästebuch:** Live-Zähler und Nachrichten an mich, die ich vorher über `#admin` freigebe (Cloudflare Worker in `worker/`).
+- **Besucherzähler und Gästebuch:** Live-Zähler und Nachrichten an mich, die ich vorher über `#admin` freigebe.
+- **Datenschutz:** Schriften, Icons und Skripte liegen lokal, Live-Daten laufen über einen eigenen Cloudflare Worker (`worker/`).
+  Besucher verbinden sich mit keinem fremden Dienst, eine Content Security Policy erlaubt nur eigene Skripte.
 - **Responsive und barrierearm:** Optimiert für Desktop und Smartphone, vollständig per Tastatur bedienbar, Animationen werden bei aktivierter Einstellung „Bewegung reduzieren“ abgeschaltet.
 
 ## Technik
@@ -45,6 +47,7 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 | Pfad | Inhalt |
 | --- | --- |
 | `index.html` | Struktur, Inhalte und Vorschau-Infos für geteilte Links |
+| `datenschutz.html` | Datenschutzerklärung (Stil in `css/legal.css`) |
 | `css/base.css` | Farben, Schriften, Grundstile und gemeinsame Animationen |
 | `css/layout.css` | Seitenraster, Navigation, Hintergrund und Footer |
 | `css/components.css` | Wiederverwendbare Bausteine: Buttons, Chips, Editor-Fenster, Screenshots, Toast |
@@ -58,7 +61,8 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 | `js/data/snippets.js` | Code-Beispiele mit Erklärungen |
 | `js/data/galleries.js` | Bilder und Bildunterschriften der Galerien |
 | `img/` | Logo, Vorschaubild `og-image.png` und Screenshots der Projekte |
-| `worker/` | Cloudflare Worker für Besucherzähler und Gästebuch, Einrichtung siehe `worker/README.md` |
+| `vendor/` | Lokale Kopien von Schriften (Inter, Space Grotesk, JetBrains Mono), Font Awesome und highlight.js |
+| `worker/` | Cloudflare Worker für Gästebuch, Besucherzähler und Live-Daten, Einrichtung siehe `worker/README.md` |
 
 Die Termine der Umschulung stehen nur im Zeitstrahl in `index.html` (`data-date`). Fortschritt, Countdown und Terminal lesen sie von dort.
 
