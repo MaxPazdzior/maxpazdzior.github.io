@@ -4,6 +4,8 @@ import { select, selectAll, prefersReducedMotion } from "../utils/dom.js";
 const WINTER_MONTHS = [11, 0, 1];
 
 const SURFACE_SELECTOR = [
+  ".live-status",
+  ".hero-card",
   ".editor",
   ".stat",
   ".facts",
