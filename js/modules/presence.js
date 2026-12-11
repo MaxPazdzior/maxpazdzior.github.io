@@ -3,139 +3,252 @@ import { select } from "../utils/dom.js";
 
 // Live-Status über Lanyard (https://github.com/Phineas/lanyard). Funktioniert nur, wenn der
 // Discord-Account auf dem Lanyard-Server ist. Zum Testen mit einer anderen ID: ?lanyard=<id>
-const LANYARD_URL = "https://api.lanyard.rest/v1/users/";
-const REFRESH_MS = 30_000;
-const ELAPSED_REFRESH_MS = 60_000;
+const REST_URL = "https://api.lanyard.rest/v1/users/";
+const SOCKET_URL = "wss://api.lanyard.rest/socket";
+const RECONNECT_MS = 5000;
+const POLL_MS = 30_000;
+const TICK_MS = 1000;
 const SPOTIFY_ART_PREFIX = "https://i.scdn.co/";
+const ACTIVITY_PLAYING = 0;
+const ACTIVITY_CUSTOM = 4;
+
 const STATUS_LABELS = {
   online: "Online",
   idle: "Abwesend",
   dnd: "Bitte nicht stören",
   offline: "Offline",
 };
-const ACTIVITY_PLAYING = 0;
-const ACTIVITY_CUSTOM = 4;
+const IDLE_ACTIVITY = {
+  online: { icon: "fa-regular fa-circle-check", text: "Gerade am PC, aber nichts los" },
+  idle: { icon: "fa-solid fa-mug-hot", text: "Kurz weg vom PC" },
+  dnd: { icon: "fa-solid fa-headphones", text: "Gerade beschäftigt" },
+  offline: { icon: "fa-regular fa-moon", text: "Nicht online, schreib mir trotzdem" },
+};
 
 let presence = null;
-let elements = null;
+let hero = null;
+let contactPill = null;
+
+/* ---------- Daten ---------- */
 
 function formatElapsed(startMs) {
   const minutes = Math.floor((Date.now() - startMs) / 60_000);
-  if (minutes < 1) return "gerade eben";
+  if (minutes < 1) return "gerade gestartet";
   if (minutes < 60) return `seit ${minutes} Min.`;
   const hours = Math.floor(minutes / 60);
   return `seit ${hours} Std.${minutes % 60 ? ` ${minutes % 60} Min.` : ""}`;
 }
 
+function formatTrackTime(ms) {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 function currentActivity(data) {
   if (data.listening_to_spotify && data.spotify) {
-    const { song, artist, album_art_url: art, track_id: trackId } = data.spotify;
+    const { song, artist, album_art_url: art, track_id: trackId, timestamps } = data.spotify;
     return {
       kind: "spotify",
       icon: "fa-brands fa-spotify",
-      text: `Hört ${song} von ${artist.replace(/;/g, ",")}`,
+      text: `${song}`,
+      detail: `von ${artist.replace(/;/g, ",")}`,
       art: art?.startsWith(SPOTIFY_ART_PREFIX) ? art : null,
       link: trackId ? `https://open.spotify.com/track/${encodeURIComponent(trackId)}` : null,
-      start: null,
+      start: timestamps?.start,
+      end: timestamps?.end,
     };
   }
   const game = data.activities?.find((activity) => activity.type === ACTIVITY_PLAYING);
   if (game) {
-    return { kind: "game", icon: "fa-solid fa-gamepad", text: `Spielt ${game.name}`, start: game.timestamps?.start };
+    return {
+      kind: "game",
+      icon: "fa-solid fa-gamepad",
+      text: `Spielt ${game.name}`,
+      detail: [game.details, game.state].filter(Boolean).join(" · "),
+      start: game.timestamps?.start,
+    };
   }
   const custom = data.activities?.find((activity) => activity.type === ACTIVITY_CUSTOM && activity.state);
-  if (custom) {
-    return { kind: "custom", icon: "fa-regular fa-comment", text: custom.state, start: null };
-  }
+  if (custom) return { kind: "custom", icon: "fa-regular fa-comment", text: custom.state, detail: "" };
   return null;
+}
+
+function normalize(data) {
+  const user = data.discord_user || {};
+  const hasAvatar = /^\d+$/.test(user.id || "") && /^(a_)?[0-9a-f]+$/.test(user.avatar || "");
+  return {
+    status: STATUS_LABELS[data.discord_status] ? data.discord_status : "offline",
+    avatar: hasAvatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96` : null,
+    activity: currentActivity(data),
+  };
 }
 
 /** Kurzer Text für das Terminal, z. B. "online · Spielt Rainbow Six Siege". */
 export function describePresence() {
   if (!presence) return "";
-  const label = STATUS_LABELS[presence.status] || STATUS_LABELS.offline;
-  return presence.activity ? `${label.toLowerCase()} · ${presence.activity.text}` : label.toLowerCase();
+  const label = STATUS_LABELS[presence.status].toLowerCase();
+  const { activity } = presence;
+  if (!activity) return label;
+  return `${label} · ${activity.kind === "spotify" ? `hört ${activity.text} ${activity.detail}` : activity.text}`;
 }
 
-function buildElements(card) {
-  const name = select("strong", card);
+/* ---------- Anzeige ---------- */
+
+function buildHero() {
+  const root = document.createElement("div");
+  root.className = "live-status is-loading";
+  root.innerHTML = `
+    <div class="live-avatar">
+      <img alt="" width="52" height="52" hidden><i class="fa-brands fa-discord"></i><span class="live-dot"></span>
+    </div>
+    <div class="live-body">
+      <div class="live-head">
+        <span class="live-badge"><i></i>Live</span>
+        <span class="live-state">Verbinde mit Discord …</span>
+      </div>
+      <a class="live-activity" target="_blank" rel="noopener">
+        <img class="live-art" alt="" width="34" height="34" hidden><i class="live-icon fa-brands fa-discord"></i>
+        <span class="live-text"><b>Status wird geladen</b><small></small></span>
+      </a>
+      <div class="live-progress" hidden><i></i><span></span></div>
+    </div>`;
+  select("#top .container").prepend(root);
+
+  return {
+    root,
+    avatar: select(".live-avatar img", root),
+    state: select(".live-state", root),
+    activity: select(".live-activity", root),
+    art: select(".live-art", root),
+    icon: select(".live-icon", root),
+    title: select(".live-text b", root),
+    meta: select(".live-text small", root),
+    progress: select(".live-progress", root),
+    progressFill: select(".live-progress i", root),
+    progressTime: select(".live-progress span", root),
+  };
+}
+
+function buildContactPill() {
+  const card = select(".contact-card--discord");
+  if (!card) return null;
   const pill = document.createElement("span");
   pill.className = "presence-pill";
   pill.innerHTML = '<i class="presence-dot"></i><span class="presence-label"></span>';
-  name.after(pill);
+  select("strong", card).after(pill);
+  return { card, pill, label: select(".presence-label", pill) };
+}
 
-  const activity = document.createElement("a");
-  activity.className = "presence-activity";
-  activity.target = "_blank";
-  activity.rel = "noopener";
-  activity.hidden = true;
-  activity.innerHTML =
-    '<img class="presence-art" alt="" width="40" height="40"><i class="presence-icon"></i>' +
-    '<span class="presence-text"><b></b><small></small></span>';
-  select(".contact-text", card).after(activity);
+function setImage(image, url) {
+  image.hidden = !url;
+  if (url && image.getAttribute("src") !== url) image.src = url;
+}
 
-  return {
-    card,
-    pill,
-    label: select(".presence-label", pill),
-    activity,
-    art: select(".presence-art", activity),
-    icon: select(".presence-icon", activity),
-    title: select("b", activity),
-    meta: select("small", activity),
-  };
+function renderHero() {
+  const { status, avatar, activity } = presence;
+  const shown = activity || { ...IDLE_ACTIVITY[status], kind: "idle", detail: "" };
+
+  hero.root.classList.remove("is-loading");
+  hero.root.dataset.presence = status;
+  hero.root.dataset.kind = shown.kind;
+  setImage(hero.avatar, avatar);
+  hero.state.textContent = `${STATUS_LABELS[status]} auf Discord`;
+
+  setImage(hero.art, shown.art);
+  hero.icon.className = `live-icon ${shown.icon}`;
+  hero.title.textContent = shown.kind === "spotify" ? `Hört ${shown.text}` : shown.text;
+  const elapsed = shown.kind === "game" && shown.start ? formatElapsed(shown.start) : "";
+  hero.meta.textContent = [shown.detail, elapsed].filter(Boolean).join(" · ");
+  if (shown.link) hero.activity.href = shown.link;
+  else hero.activity.removeAttribute("href");
+
+  const hasProgress = shown.kind === "spotify" && shown.start && shown.end > shown.start;
+  hero.progress.hidden = !hasProgress;
+  if (hasProgress) {
+    const played = Math.min(Date.now() - shown.start, shown.end - shown.start);
+    hero.progressFill.style.setProperty("--progress", `${((played / (shown.end - shown.start)) * 100).toFixed(2)}%`);
+    hero.progressTime.textContent = `${formatTrackTime(played)} / ${formatTrackTime(shown.end - shown.start)}`;
+  }
 }
 
 function render() {
   if (!presence) return;
-  const { status, activity } = presence;
-  elements.card.dataset.presence = status;
-  elements.label.textContent = STATUS_LABELS[status] || STATUS_LABELS.offline;
-  elements.pill.classList.add("is-ready");
-
-  elements.activity.hidden = !activity;
-  if (!activity) return;
-
-  elements.activity.dataset.kind = activity.kind;
-  elements.icon.className = `presence-icon ${activity.icon}`;
-  elements.art.hidden = !activity.art;
-  if (activity.art && elements.art.src !== activity.art) elements.art.src = activity.art;
-  elements.title.textContent = activity.text;
-  elements.meta.textContent = activity.start ? formatElapsed(activity.start) : activity.kind === "spotify" ? "auf Spotify" : "";
-  if (activity.link) elements.activity.href = activity.link;
-  else elements.activity.removeAttribute("href");
+  renderHero();
+  if (contactPill) {
+    contactPill.card.dataset.presence = presence.status;
+    contactPill.label.textContent = STATUS_LABELS[presence.status];
+    contactPill.pill.classList.add("is-ready");
+  }
 }
 
-async function refresh(userId) {
-  if (document.hidden) return;
+function update(data) {
+  if (!data || !data.discord_status) return;
+  presence = normalize(data);
+  render();
+}
+
+function removeAll() {
+  hero.root.remove();
+  contactPill?.pill.remove();
+}
+
+/* ---------- Verbindung ---------- */
+
+async function fetchPresence(userId) {
   try {
-    const response = await fetch(LANYARD_URL + encodeURIComponent(userId));
+    const response = await fetch(REST_URL + encodeURIComponent(userId));
     const json = await response.json();
-    if (!json.success) {
-      elements.pill.remove();
-      elements.activity.remove();
-      return false;
-    }
-    presence = { status: json.data.discord_status, activity: currentActivity(json.data) };
-    render();
+    if (!json.success) return "unmonitored";
+    update(json.data);
+    return "ok";
   } catch {
-    // Offline oder Lanyard nicht erreichbar: alten Stand stehen lassen.
+    return "error";
   }
-  return true;
+}
+
+function connectSocket(userId) {
+  const socket = new WebSocket(SOCKET_URL);
+  let heartbeat = 0;
+
+  socket.addEventListener("message", (event) => {
+    let message;
+    try {
+      message = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+    if (message.op === 1) {
+      socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: userId } }));
+      heartbeat = setInterval(() => {
+        if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ op: 3 }));
+      }, message.d.heartbeat_interval);
+    } else if (message.op === 0 && (message.t === "INIT_STATE" || message.t === "PRESENCE_UPDATE")) {
+      update(message.d);
+    }
+  });
+
+  socket.addEventListener("close", () => {
+    clearInterval(heartbeat);
+    setTimeout(() => connectSocket(userId), RECONNECT_MS);
+  });
 }
 
 export async function initDiscordPresence() {
   const userId = new URLSearchParams(location.search).get("lanyard") || accounts.discordId;
-  const card = select(".contact-card--discord");
-  if (!userId || !card) return;
+  if (!userId || !select("#top .container")) return;
 
-  elements = buildElements(card);
-  const isMonitored = await refresh(userId);
-  if (isMonitored === false) return;
+  hero = buildHero();
+  contactPill = buildContactPill();
 
-  setInterval(() => refresh(userId), REFRESH_MS);
-  setInterval(render, ELAPSED_REFRESH_MS);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refresh(userId);
-  });
+  const result = await fetchPresence(userId);
+  if (result === "unmonitored") {
+    removeAll();
+    return;
+  }
+
+  if ("WebSocket" in window) connectSocket(userId);
+  else setInterval(() => !document.hidden && fetchPresence(userId), POLL_MS);
+
+  // Spielzeit und Spotify-Fortschritt laufen auch ohne neue Daten weiter.
+  setInterval(() => !document.hidden && render(), TICK_MS);
 }

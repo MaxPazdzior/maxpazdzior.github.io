@@ -307,3 +307,204 @@
     transform: scale(0.7);
   }
 }
+
+/* ---------- Discord-Live-Status ganz oben ---------- */
+
+.live-status {
+  --presence-color: #80848e;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: clamp(24px, 3vw, 36px);
+  padding: 12px 18px 12px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--presence-color) 6%, var(--color-panel));
+  box-shadow: 0 20px 50px -35px #000;
+  animation: slide-up 0.6s var(--ease-out);
+  transition: background 0.4s, border-color 0.4s;
+}
+
+.live-status[data-presence="online"] {
+  --presence-color: #23a55a;
+}
+
+.live-status[data-presence="idle"] {
+  --presence-color: #f0b232;
+}
+
+.live-status[data-presence="dnd"] {
+  --presence-color: #f23f43;
+}
+
+.live-status[data-kind="spotify"] {
+  border-color: #1ed76033;
+}
+
+.live-avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #5865f2;
+  color: #fff;
+  font-size: 24px;
+}
+
+.live-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.live-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--color-panel);
+  border-radius: 50%;
+  background: var(--presence-color);
+}
+
+.live-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.live-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f23f4322;
+  color: #ff8a8d;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.live-badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f23f43;
+  animation: blink 1.4s steps(1) infinite;
+}
+
+.live-activity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.live-activity[href]:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.live-art {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.live-art:not([hidden]) + .live-icon {
+  display: none;
+}
+
+.live-icon {
+  flex: none;
+  width: 20px;
+  color: var(--presence-color);
+  font-size: 17px;
+  text-align: center;
+}
+
+[data-kind="spotify"] .live-icon {
+  color: #1ed760;
+}
+
+.live-text {
+  display: grid;
+  min-width: 0;
+}
+
+.live-text b,
+.live-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-text b {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.live-text small {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.live-text small:empty {
+  display: none;
+}
+
+.live-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.live-progress[hidden] {
+  display: none;
+}
+
+.live-progress i {
+  flex: 1;
+  height: 4px;
+  min-width: 120px;
+  border-radius: 4px;
+  background: linear-gradient(#1ed760, #1ed760) left / var(--progress, 0%) 100% no-repeat, var(--color-line);
+}
+
+.live-progress span {
+  color: var(--color-comment);
+  font: 11.5px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-status.is-loading .live-text b {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .live-status {
+    width: 100%;
+  }
+}

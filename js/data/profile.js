@@ -21,7 +21,7 @@ export const profile = {
 export const accounts = {
   discord: "vdropzz",
   // Discord-User-ID (Zahl) für den Live-Status über Lanyard. Leer = kein Live-Status.
-  discordId: "",
+  discordId: "403479435329798145",
   discordInvite: "discord.gg/6SBat4xr5S",
   github: "maxpazdzior",
   linkedin: "max-pazdzior",
