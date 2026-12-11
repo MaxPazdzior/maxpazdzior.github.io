@@ -186,3 +186,42 @@
     box-shadow: 0 0 0 0 #23a55a00;
   }
 }
+
+/* ---------- Discord-Server live ---------- */
+
+.server-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 13.5px;
+}
+
+.server-stats[hidden] {
+  display: none;
+}
+
+.server-stats i {
+  color: var(--brand-color);
+}
+
+.server-name {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.server-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.server-online::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #23a55a;
+}

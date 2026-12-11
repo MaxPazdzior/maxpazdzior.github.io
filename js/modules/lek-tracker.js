@@ -18,6 +18,8 @@ const gradedEntries = entries.filter((entry) => entry.isGraded);
 const upcomingEntries = entries.filter((entry) => !entry.isGraded && entry.date >= today);
 const nextEntry = upcomingEntries[0];
 
+export const nextLek = nextEntry ? { subject: nextEntry.subject, date: nextEntry.date } : null;
+
 function average(values) {
   return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
 }

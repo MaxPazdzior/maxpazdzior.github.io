@@ -5,6 +5,7 @@ import { trainingProgress } from "./umschulung.js";
 import { formatLekReport } from "./lek-tracker.js";
 import { startSnake } from "./snake.js";
 import { describePresence } from "./presence.js";
+import { describeServer } from "./discord-server.js";
 
 const PROMPT = '<span class="prompt-arrow">➜</span> <span class="prompt-path">~</span> ';
 const INTRO_COMMANDS = ["whoami", "projekte"];
@@ -43,7 +44,9 @@ const commands = {
   discord: () => {
     const presence = describePresence();
     const status = presence ? `\nGerade: ${highlight(escapeHtml(presence))}` : "";
-    return `Name: ${highlight(accounts.discord)}${status}\nServer: Gaming, Programmieren und Changelogs\n${accounts.discordInvite}`;
+    const server = describeServer();
+    const serverLine = server ? highlight(escapeHtml(server)) : "Gaming, Programmieren und Changelogs";
+    return `Name: ${highlight(accounts.discord)}${status}\nServer: ${serverLine}\n${accounts.discordInvite}`;
   },
   steam: () => `steamcommunity.com/id/${highlight(accounts.steam)}`,
   twitch: () => `twitch.tv/${highlight(accounts.twitch)}`,
