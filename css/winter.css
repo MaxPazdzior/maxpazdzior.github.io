@@ -220,9 +220,10 @@ html[data-snow-cursor="pointer"] * {
 
 .santa-hat {
   position: absolute;
-  left: -6px;
-  top: -15px;
-  width: 32px;
+  /* Sitzt auf der oberen linken Ecke des „D“: Nur der Fellrand liegt auf dem Logo. */
+  left: -5px;
+  top: -16px;
+  width: 27px;
   height: auto;
   transform: rotate(-12deg);
   transform-origin: 40% 90%;
