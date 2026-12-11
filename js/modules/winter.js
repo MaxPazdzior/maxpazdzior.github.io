@@ -21,6 +21,9 @@ const COLUMN_WIDTH = 3;
 const PILE_INSET = 10;
 const PILE_MAX = 18;
 const PILE_SLOPE = 1.4;
+const PILE_PAD = 4;
+const PILE_BASE = PILE_MAX + 6;
+const PILE_CANVAS_HEIGHT = PILE_BASE + 4;
 const BRUSH_RADIUS = 24;
 const CURSOR_PUSH_RADIUS = 90;
 const SPRITE_SIZE = 96;
@@ -311,6 +314,13 @@ function startSnow() {
 
   const crystalSprites = Array.from({ length: 10 }, createCrystalSprite);
   const softSprite = createSoftSprite();
+  // Die Haufen liegen in eigenen Canvas-Elementen, die absolut im Dokument sitzen.
+  // So scrollen sie nativ mit den Karten mit, statt per JS einen Frame hinterherzuhinken.
+  const pileLayer = document.createElement("div");
+  pileLayer.className = "snow-piles";
+  pileLayer.setAttribute("aria-hidden", "true");
+  document.body.append(pileLayer);
+
   const surfaces = selectAll(SURFACE_SELECTOR).map((element, index) => ({
     element,
     index,
@@ -321,6 +331,12 @@ function startSnow() {
     rect: null,
     left: 0,
     step: COLUMN_WIDTH,
+    canvas: null,
+    ctx: null,
+    cssWidth: 0,
+    docX: NaN,
+    docY: NaN,
+    shown: false,
   }));
   const flakes = [];
   const puffs = [];
@@ -358,12 +374,27 @@ function startSnow() {
     };
   }
 
+  let canvasWidth = 0;
+  let canvasHeight = 0;
+  let canvasDpr = 0;
+
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     width = innerWidth;
     height = innerHeight;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    // Auf dem Handy ändert sich die Höhe beim Ein-/Ausblenden der Adressleiste ständig.
+    // Den Puffer nur neu anlegen, wenn er wirklich zu klein ist – das spart Ruckler beim Scrollen.
+    if (width !== canvasWidth || height > canvasHeight || dpr !== canvasDpr) {
+      const sameWidth = width === canvasWidth;
+      canvasWidth = width;
+      canvasHeight = sameWidth ? Math.max(height, canvasHeight) : height;
+      canvasDpr = dpr;
+      canvas.width = Math.round(canvasWidth * dpr);
+      canvas.height = Math.round(canvasHeight * dpr);
+      canvas.style.width = `${canvasWidth}px`;
+      canvas.style.height = `${canvasHeight}px`;
+      for (const surface of surfaces) surface.cssWidth = 0;
+    }
     const target = Math.round(Math.min(260, Math.max(70, (width * height) / 6500)));
     while (flakes.length < target) flakes.push(createFlake(true));
     flakes.length = target;
@@ -469,17 +500,58 @@ function startSnow() {
         surface.revealed = true;
       }
       const rect = surface.element.getBoundingClientRect();
-      if (rect.width < 60 || rect.bottom < 0 || rect.top - PILE_MAX > height) continue;
+      if (rect.width < 60) {
+        setPileShown(surface, false);
+        continue;
+      }
+      if (surface.canvas) placePileCanvas(surface, rect);
+      if (rect.bottom < 0 || rect.top - PILE_MAX > height) continue;
       const pileWidth = rect.width - PILE_INSET * 2;
       const columns = Math.max(2, Math.ceil(pileWidth / COLUMN_WIDTH) + 1);
       if (!surface.heights) surface.heights = seedPile(columns);
       else if (surface.heights.length !== columns) surface.heights = resample(surface.heights, columns);
+      if (!surface.canvas) createPileCanvas(surface, rect);
+      setPileShown(surface, true);
       surface.rect = rect;
       surface.left = rect.left + PILE_INSET;
       surface.step = pileWidth / (columns - 1);
       surface.alpha = Math.min(1, surface.alpha + dt * 1.2);
       if (surface.dirty) surface.dirty = settlePile(surface.heights, surface.step);
       visibleSurfaces.push(surface);
+    }
+  }
+
+  function createPileCanvas(surface, rect) {
+    surface.canvas = document.createElement("canvas");
+    surface.canvas.className = "snow-pile";
+    surface.ctx = surface.canvas.getContext("2d");
+    pileLayer.append(surface.canvas);
+    placePileCanvas(surface, rect);
+  }
+
+  function setPileShown(surface, shown) {
+    if (!surface.canvas || surface.shown === shown) return;
+    surface.shown = shown;
+    surface.canvas.style.display = shown ? "" : "none";
+  }
+
+  // Position im Dokument (nicht im Viewport): ändert sich beim Scrollen nicht,
+  // daher bewegt der Browser das Canvas ohne Verzögerung mit der Seite.
+  function placePileCanvas(surface, rect) {
+    const cssWidth = Math.round(rect.width - PILE_INSET * 2 + PILE_PAD * 2);
+    if (cssWidth !== surface.cssWidth) {
+      surface.cssWidth = cssWidth;
+      surface.canvas.width = Math.round(cssWidth * dpr);
+      surface.canvas.height = Math.round(PILE_CANVAS_HEIGHT * dpr);
+      surface.canvas.style.width = `${cssWidth}px`;
+      surface.canvas.style.height = `${PILE_CANVAS_HEIGHT}px`;
+    }
+    const docX = Math.round((rect.left + scrollX + PILE_INSET - PILE_PAD) * 2) / 2;
+    const docY = Math.round((rect.top + scrollY - PILE_BASE) * 2) / 2;
+    if (docX !== surface.docX || docY !== surface.docY) {
+      surface.docX = docX;
+      surface.docY = docY;
+      surface.canvas.style.transform = `translate3d(${docX}px, ${docY}px, 0)`;
     }
   }
 
@@ -559,9 +631,14 @@ function startSnow() {
   }
 
   function drawPile(surface, time) {
-    const { heights, rect, left, step } = surface;
-    const top = rect.top;
+    const { heights, step } = surface;
+    const ctx = surface.ctx;
+    const left = PILE_PAD;
+    const top = PILE_BASE;
     const right = left + step * (heights.length - 1);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, surface.canvas.width, surface.canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = surface.alpha;
 
@@ -611,8 +688,8 @@ function startSnow() {
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    for (const flake of flakes) if (flake.layer === 0) drawFlake(flake);
     for (const surface of visibleSurfaces) drawPile(surface, time);
+    for (const flake of flakes) if (flake.layer === 0) drawFlake(flake);
     for (const flake of flakes) if (flake.layer === 1) drawFlake(flake);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
