@@ -110,15 +110,40 @@
   pointer-events: none;
 }
 
-/* Schneehaufen scrollen als Teil des Dokuments mit den Karten mit */
+/* Schneehaufen scrollen als Teil des Dokuments mit den Karten mit.
+   Seitlich abschneiden, damit breite Haufen-Canvas keinen horizontalen Scrollbalken erzeugen. */
 .snow-piles {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 44;
-  width: 0;
+  width: 100%;
   height: 0;
+  overflow-x: clip;
   pointer-events: none;
+}
+
+/* Schneebälle greifen und Schneemänner anstupsen */
+html[data-snow-cursor="grab"],
+html[data-snow-cursor="grab"] * {
+  cursor: grab !important;
+}
+
+html[data-snow-cursor="grabbing"],
+html[data-snow-cursor="grabbing"] * {
+  cursor: grabbing !important;
+}
+
+html[data-snow-cursor="pointer"],
+html[data-snow-cursor="pointer"] * {
+  cursor: pointer !important;
+}
+
+.snow-holding,
+.snow-holding * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
 }
 
 .snow-pile {

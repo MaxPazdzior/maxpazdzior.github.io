@@ -23,14 +23,26 @@ const COLUMN_WIDTH = 3;
 const PILE_INSET = 10;
 const PILE_MAX = 18;
 const PILE_SLOPE = 1.4;
-const PILE_PAD = 4;
+// Seitlicher Rand der Haufen-Canvas: Platz für die Arme der Schneemänner.
+const PILE_PAD = 44;
 const PILE_BASE = PILE_MAX + 6;
-const PILE_CANVAS_HEIGHT = PILE_BASE + 4;
 const BRUSH_RADIUS = 24;
 const CURSOR_PUSH_RADIUS = 90;
 const SPRITE_SIZE = 96;
 const MAX_PUFFS = 500;
 const BULB_COLORS = ["#ff4d5e", "#ffc94a", "#4ddf8b", "#58a6ff", "#ff7ad9"];
+
+// Schneebälle und Schneemänner
+const BALL_START = 5;
+const BALL_MAX = 22;
+const ROLL_PICKUP = 0.1;
+const ROLL_GROWTH = 1.6;
+const GRAB_MIN_SNOW = 0.8;
+const TOUCH_HOLD_MS = 220;
+const MAX_SNOW_OBJECTS = 40;
+const GRAVITY = 1500;
+const SCARF_COLORS = ["#e0303c", "#2f80ed", "#1fa463", "#f2994a", "#b65cff"];
+const COAL = "#1d2127";
 
 const random = (min, max) => min + Math.random() * (max - min);
 
@@ -306,6 +318,180 @@ function settlePile(heights, step) {
   return moved;
 }
 
+/* ---------- Schneebälle und Schneemänner zeichnen ---------- */
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+function snowmanHeight(man) {
+  return man.body * 1.65 + man.head * 2.6;
+}
+
+function objectHeight(object) {
+  return object.type === "ball" ? object.r * 1.85 + 2 : snowmanHeight(object) + 10;
+}
+
+function drawShadow(g, x, ground, radius) {
+  g.fillStyle = "rgba(80, 110, 150, 0.28)";
+  g.beginPath();
+  g.ellipse(x, ground + 1, radius * 0.95, Math.max(1, radius * 0.18), 0, 0, Math.PI * 2);
+  g.fill();
+}
+
+function drawBall(g, x, y, r, rotation) {
+  g.save();
+  g.translate(x, y);
+  const gradient = g.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+  gradient.addColorStop(0, "#ffffff");
+  gradient.addColorStop(0.6, "#eef5fc");
+  gradient.addColorStop(1, "#b4c8de");
+  g.fillStyle = gradient;
+  g.beginPath();
+  g.arc(0, 0, r, 0, Math.PI * 2);
+  g.fill();
+
+  // Ein paar Klumpen, die beim Rollen mitdrehen
+  g.rotate(rotation);
+  g.fillStyle = "rgba(150, 178, 210, 0.35)";
+  for (let k = 0; k < 5; k++) {
+    const angle = k * 1.3;
+    const distance = r * (0.3 + 0.14 * (k % 3));
+    g.beginPath();
+    g.arc(Math.cos(angle) * distance, Math.sin(angle) * distance, r * 0.08 + 0.5, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
+
+function drawSnowman(g, x, ground, man, time) {
+  const { body, head, flip } = man;
+  const age = time - man.born;
+  const sinceWobble = time - man.wobble;
+  const wobble = sinceWobble < 2.5 ? Math.sin(sinceWobble * 13) * 0.16 * Math.exp(-sinceWobble * 2.4) : 0;
+  const squash = age < 1.2 ? 0.14 * Math.sin(age * 16) * Math.exp(-age * 5) : 0;
+  const show = clamp((age - 0.08) / 0.3, 0, 1);
+  const bodyY = -body * 0.85;
+  const headY = bodyY - body * 0.8 - head * 0.78;
+  const baseAlpha = g.globalAlpha;
+
+  drawShadow(g, x, ground, body);
+  g.save();
+  g.translate(x, ground);
+  g.rotate(wobble);
+  g.scale(1 + squash, 1 - squash);
+
+  // Arme aus Ästen, hinter dem Körper
+  g.globalAlpha = baseAlpha * show;
+  g.strokeStyle = "#6b4a2b";
+  g.lineCap = "round";
+  g.lineWidth = Math.max(1.2, body * 0.075);
+  for (const side of [-1, 1]) {
+    const startX = side * body * 0.55;
+    const startY = bodyY - body * 0.3;
+    const endX = side * body * 1.5;
+    const endY = bodyY - body * (side === flip ? 0.95 : 0.5);
+    const twigX = startX + (endX - startX) * 0.7;
+    const twigY = startY + (endY - startY) * 0.7;
+    g.beginPath();
+    g.moveTo(startX, startY);
+    g.lineTo(endX, endY);
+    g.moveTo(twigX, twigY);
+    g.lineTo(twigX + side * body * 0.2, twigY - body * 0.3);
+    g.stroke();
+  }
+  g.globalAlpha = baseAlpha;
+
+  drawBall(g, 0, bodyY, body, man.rotation);
+  drawBall(g, 0, headY, head, man.rotation + 1);
+  g.globalAlpha = baseAlpha * show;
+
+  // Knöpfe
+  g.fillStyle = COAL;
+  for (const k of [-0.42, -0.08, 0.26]) {
+    g.beginPath();
+    g.arc(0, bodyY + body * k, Math.max(0.9, body * 0.075), 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // Schal mit herabhängendem Ende
+  const scarfY = headY + head * 0.74;
+  g.fillStyle = man.scarf;
+  g.beginPath();
+  g.ellipse(0, scarfY, head * 0.98, Math.max(1.4, head * 0.2), 0, 0, Math.PI * 2);
+  g.fill();
+  g.save();
+  g.translate(-flip * head * 0.45, scarfY);
+  g.rotate(-flip * 0.2);
+  g.fillRect(-head * 0.16, 0, head * 0.32, head * 0.95);
+  g.fillStyle = "rgba(255, 255, 255, 0.75)";
+  g.fillRect(-head * 0.16, head * 0.3, head * 0.32, head * 0.09);
+  g.fillRect(-head * 0.16, head * 0.58, head * 0.32, head * 0.09);
+  g.restore();
+
+  // Augen und Mund aus Kohle
+  g.fillStyle = COAL;
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    g.arc(side * head * 0.32 + flip * head * 0.08, headY - head * 0.2, Math.max(0.9, head * 0.1), 0, Math.PI * 2);
+    g.fill();
+  }
+  for (let k = 0; k < 5; k++) {
+    const angle = Math.PI * (0.3 + k * 0.1);
+    g.beginPath();
+    g.arc(
+      Math.cos(angle) * head * 0.46 + flip * head * 0.06,
+      headY + Math.sin(angle) * head * 0.42 - head * 0.04,
+      Math.max(0.6, head * 0.055),
+      0,
+      Math.PI * 2,
+    );
+    g.fill();
+  }
+
+  // Karottennase
+  const noseX = flip * head * 0.05;
+  const noseY = headY + head * 0.04;
+  g.fillStyle = "#ff8a2a";
+  g.beginPath();
+  g.moveTo(noseX, noseY - head * 0.11);
+  g.lineTo(noseX + flip * head * 0.85, noseY + head * 0.06);
+  g.lineTo(noseX, noseY + head * 0.12);
+  g.closePath();
+  g.fill();
+  g.strokeStyle = "rgba(150, 65, 10, 0.55)";
+  g.lineWidth = Math.max(0.5, head * 0.035);
+  g.beginPath();
+  for (const k of [0.3, 0.55]) {
+    g.moveTo(noseX + flip * head * 0.85 * k, noseY - head * 0.08 * (1 - k));
+    g.lineTo(noseX + flip * head * 0.85 * k, noseY + head * 0.06 + head * 0.04 * (1 - k));
+  }
+  g.stroke();
+
+  // Zylinder, leicht schief, mit etwas Schnee obendrauf
+  const crownWidth = head * 1.0;
+  const crownHeight = head * 0.95;
+  g.save();
+  g.translate(0, headY - head * 0.72);
+  g.rotate(-flip * 0.14);
+  g.fillStyle = "#1b1e24";
+  g.fillRect(-crownWidth / 2, -crownHeight, crownWidth, crownHeight);
+  g.fillStyle = man.scarf;
+  g.fillRect(-crownWidth / 2, -crownHeight * 0.34, crownWidth, crownHeight * 0.2);
+  g.fillStyle = "rgba(255, 255, 255, 0.12)";
+  g.fillRect(-crownWidth * 0.38, -crownHeight, crownWidth * 0.12, crownHeight * 0.66);
+  g.fillStyle = "#1b1e24";
+  g.beginPath();
+  g.ellipse(0, 0, head * 0.78, Math.max(1.6, head * 0.16), 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#f3f8fd";
+  g.beginPath();
+  g.ellipse(0, -crownHeight, crownWidth * 0.52, Math.max(1.2, head * 0.12), 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+
+  g.restore();
+  g.globalAlpha = baseAlpha;
+}
+
 function startSnow() {
   const canvas = document.createElement("canvas");
   canvas.className = "snow-canvas";
@@ -336,13 +522,22 @@ function startSnow() {
     canvas: null,
     ctx: null,
     cssWidth: 0,
+    cssHeight: 0,
+    base: PILE_BASE,
     docX: NaN,
     docY: NaN,
     shown: false,
+    objects: [],
   }));
   const flakes = [];
   const puffs = [];
+  const fallingBalls = [];
   const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, active: false, time: 0 };
+  const root = document.documentElement;
+  let held = null;
+  let touchHold = null;
+  let suppressNextClick = false;
+  let cursorState = "";
 
   let width = 0;
   let height = 0;
@@ -472,6 +667,14 @@ function startSnow() {
     const now = performance.now();
     const x = event.clientX;
     const y = event.clientY;
+    if (touchHold && event.pointerId === touchHold.id) {
+      if (Math.hypot(x - touchHold.startX, y - touchHold.startY) > 10) cancelTouchHold();
+      else {
+        touchHold.x = x;
+        touchHold.y = y;
+      }
+    }
+    const brushing = !held && !touchHold;
     if (pointer.active && now - pointer.time < 200) {
       const elapsed = Math.max(8, now - pointer.time) / 1000;
       pointer.vx = pointer.vx * 0.5 + ((x - pointer.x) / elapsed) * 0.5;
@@ -479,18 +682,362 @@ function startSnow() {
       const distance = Math.hypot(x - pointer.x, y - pointer.y);
       const speed = Math.hypot(pointer.vx, pointer.vy);
       const steps = Math.max(1, Math.ceil(distance / 6));
-      for (let s = 1; s <= steps; s++) {
+      for (let s = 1; brushing && s <= steps; s++) {
         brushAt(pointer.x + ((x - pointer.x) * s) / steps, pointer.y + ((y - pointer.y) * s) / steps, speed);
       }
     } else {
       pointer.vx = 0;
       pointer.vy = 0;
-      brushAt(x, y, 0);
+      if (brushing) brushAt(x, y, 0);
     }
     pointer.x = x;
     pointer.y = y;
     pointer.time = now;
     pointer.active = true;
+
+    if (held) {
+      if (event.pointerId === held.pointerId) moveHeld(x, y);
+    } else if (event.pointerType !== "touch") {
+      const target = findTarget(x, y);
+      setCursor(target ? (target.kind === "snowman" ? "pointer" : "grab") : "");
+    }
+  }
+
+  /* ---------- Schneebälle rollen und Schneemänner bauen ---------- */
+
+  function setCursor(kind) {
+    if (kind === cursorState) return;
+    cursorState = kind;
+    if (kind) root.dataset.snowCursor = kind;
+    else delete root.dataset.snowCursor;
+  }
+
+  function groundAt(surface, x) {
+    const column = clamp(Math.round((x - surface.left) / surface.step), 0, surface.heights.length - 1);
+    return surface.rect.top - surface.heights[column] * surface.alpha;
+  }
+
+  function snowNear(surface, x) {
+    let most = 0;
+    for (let dx = -16; dx <= 16; dx += surface.step) {
+      const column = columnAt(surface, x + dx);
+      if (column >= 0) most = Math.max(most, surface.heights[column]);
+    }
+    return most;
+  }
+
+  function objectPosition(surface, object) {
+    object.offset = clamp(object.offset, PILE_INSET, surface.rect.width - PILE_INSET);
+    const x = surface.rect.left + object.offset;
+    return { x, ground: groundAt(surface, x) };
+  }
+
+  function countObjects() {
+    return surfaces.reduce((sum, surface) => sum + surface.objects.length, fallingBalls.length);
+  }
+
+  function updateHeadroom(surface) {
+    const tallest = surface.objects.reduce((most, object) => Math.max(most, objectHeight(object)), 0);
+    surface.base = PILE_BASE + (tallest ? Math.ceil(tallest) + 4 : 0);
+  }
+
+  function addObject(surface, object) {
+    surface.objects.push(object);
+    updateHeadroom(surface);
+  }
+
+  function removeObject(surface, object) {
+    surface.objects.splice(surface.objects.indexOf(object), 1);
+    updateHeadroom(surface);
+  }
+
+  function burst(x, y, count, power) {
+    for (let n = 0; n < count && puffs.length < MAX_PUFFS; n++) {
+      const life = random(0.5, 1.2);
+      puffs.push({
+        x: x + random(-6, 6),
+        y: y + random(-4, 4),
+        vx: random(-power, power),
+        vy: -random(power * 0.4, power * 1.1),
+        size: random(1.5, 4),
+        life,
+        maxLife: life,
+      });
+    }
+  }
+
+  function usableSurfaces() {
+    return visibleSurfaces.filter((surface) => surface.rect.top >= navBottom);
+  }
+
+  /** Was liegt unter dem Zeiger: ein Schneemann, ein Schneeball oder ein Schneehaufen? */
+  function findTarget(x, y) {
+    const candidates = usableSurfaces();
+    for (const surface of candidates) {
+      for (let n = surface.objects.length - 1; n >= 0; n--) {
+        const object = surface.objects[n];
+        const position = objectPosition(surface, object);
+        if (object.type === "ball") {
+          const centerY = position.ground - object.r * 0.85;
+          if (Math.hypot(x - position.x, y - centerY) <= object.r + 4) return { kind: "ball", surface, object };
+        } else if (
+          Math.abs(x - position.x) <= object.body + 4 &&
+          y <= position.ground + 4 &&
+          y >= position.ground - snowmanHeight(object)
+        ) {
+          return { kind: "snowman", surface, object };
+        }
+      }
+    }
+    for (const surface of candidates) {
+      if (x < surface.left - 4 || x > surface.rect.right - PILE_INSET + 4) continue;
+      if (y < groundAt(surface, x) - 10 || y > surface.rect.top + 8) continue;
+      if (snowNear(surface, x) >= GRAB_MIN_SNOW) return { kind: "pile", surface };
+    }
+    return null;
+  }
+
+  function rollSnow(surface, ball, distance) {
+    const heights = surface.heights;
+    const reach = ball.r * 0.9;
+    const first = Math.max(0, Math.floor((ball.x - reach - surface.left) / surface.step));
+    const last = Math.min(heights.length - 1, Math.ceil((ball.x + reach - surface.left) / surface.step));
+    let removed = 0;
+    for (let i = first; i <= last; i++) {
+      const closeness = 1 - ((surface.left + i * surface.step - ball.x) / reach) ** 2;
+      if (closeness <= 0) continue;
+      const take = Math.min(heights[i], distance * ROLL_PICKUP * closeness);
+      heights[i] -= take;
+      removed += take;
+    }
+    if (removed <= 0) return;
+    surface.dirty = true;
+    const area = removed * surface.step * ROLL_GROWTH;
+    ball.r = Math.min(BALL_MAX, Math.sqrt(ball.r * ball.r + area / Math.PI));
+    if (Math.random() < 0.3) burst(ball.x, ball.y + ball.r * 0.8, 1, 50);
+  }
+
+  function grab(target, x, pointerId) {
+    if (target.kind === "snowman") {
+      target.object.wobble = performance.now() / 1000;
+      const position = objectPosition(target.surface, target.object);
+      burst(position.x, position.ground - snowmanHeight(target.object) * 0.7, 6, 110);
+      suppressNextClick = true;
+      return false;
+    }
+
+    if (target.kind === "ball") {
+      const { surface, object } = target;
+      const position = objectPosition(surface, object);
+      removeObject(surface, object);
+      held = { x: position.x, y: position.ground - object.r * 0.85, r: object.r, rotation: object.rotation };
+    } else {
+      if (countObjects() >= MAX_SNOW_OBJECTS) return false;
+      held = { x, y: groundAt(target.surface, x) - BALL_START * 0.85, r: BALL_START, rotation: 0 };
+      rollSnow(target.surface, held, 12);
+    }
+    Object.assign(held, { pointerId, mode: "roll", surface: target.surface, target: null });
+    suppressNextClick = true;
+    root.classList.add("snow-holding");
+    setCursor("grabbing");
+    return true;
+  }
+
+  /** Liegender Schneeball, auf den der gehaltene Ball gesetzt werden kann. */
+  function findStackTarget(x, y, radius) {
+    for (const surface of usableSurfaces()) {
+      for (const object of surface.objects) {
+        if (object.type !== "ball") continue;
+        const position = objectPosition(surface, object);
+        const centerY = position.ground - object.r * 0.85;
+        const top = position.ground - object.r * 1.85;
+        if (Math.abs(x - position.x) > object.r + 2) continue;
+        if (y > centerY + object.r * 0.3 || y < top - radius * 2.4 - 16) continue;
+        return { surface, object, x: position.x, top };
+      }
+    }
+    return null;
+  }
+
+  function findRollSurface(x, y, radius) {
+    let best = null;
+    let bestDistance = Infinity;
+    for (const surface of usableSurfaces()) {
+      if (x < surface.left || x > surface.rect.right - PILE_INSET) continue;
+      const ground = groundAt(surface, x);
+      if (y < ground - radius * 2 - 14 || y > surface.rect.top + 26) continue;
+      const distance = Math.abs(y - ground);
+      if (distance < bestDistance) {
+        best = surface;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  function moveHeld(x, y) {
+    const stack = findStackTarget(x, y, held.r);
+    if (stack) {
+      Object.assign(held, { mode: "stack", target: stack, surface: null, x: stack.x, y: stack.top - held.r * 0.8 });
+      return;
+    }
+
+    const surface = findRollSurface(x, y, held.r);
+    if (surface) {
+      const rolledX = clamp(x, surface.left, surface.rect.right - PILE_INSET);
+      const dx = held.mode === "roll" && held.surface === surface ? rolledX - held.x : 0;
+      Object.assign(held, { mode: "roll", target: null, surface, x: rolledX });
+      if (dx) {
+        rollSnow(surface, held, Math.min(Math.abs(dx), 40));
+        held.rotation += dx / held.r;
+      }
+      held.y = groundAt(surface, rolledX) - held.r * 0.85;
+      return;
+    }
+
+    held.rotation += ((x - held.x) / held.r) * 0.3;
+    Object.assign(held, { mode: "air", target: null, surface: null, x, y });
+  }
+
+  function buildSnowman(surface, base, radius) {
+    const index = surface.objects.indexOf(base);
+    if (index < 0) {
+      // Der untere Ball ist inzwischen weg: dann bleibt der neue einfach liegen.
+      addObject(surface, { type: "ball", offset: base.offset, r: radius, rotation: 0 });
+      return;
+    }
+    const body = Math.max(base.r, radius);
+    const man = {
+      type: "snowman",
+      offset: base.offset,
+      body,
+      head: clamp(Math.min(base.r, radius), body * 0.45, body * 0.75),
+      rotation: base.rotation,
+      born: performance.now() / 1000,
+      wobble: -10,
+      scarf: SCARF_COLORS[Math.floor(Math.random() * SCARF_COLORS.length)],
+      flip: Math.random() < 0.5 ? -1 : 1,
+    };
+    surface.objects[index] = man;
+    updateHeadroom(surface);
+    const position = objectPosition(surface, man);
+    burst(position.x, position.ground - body * 1.7, 14, 140);
+  }
+
+  function release() {
+    const ball = held;
+    held = null;
+    root.classList.remove("snow-holding");
+    setCursor("");
+
+    if (ball.mode === "stack") {
+      buildSnowman(ball.target.surface, ball.target.object, ball.r);
+    } else if (ball.r < BALL_START + 1) {
+      // Nur kurz geklickt, nicht gerollt: kein Mini-Ball, nur etwas Schneestaub.
+      burst(ball.x, ball.y, 6, 60);
+    } else if (ball.mode === "roll") {
+      addObject(ball.surface, { type: "ball", offset: ball.x - ball.surface.rect.left, r: ball.r, rotation: ball.rotation });
+    } else {
+      fallingBalls.push({
+        x: ball.x,
+        y: ball.y,
+        vx: clamp(pointer.vx * 0.35, -500, 500),
+        vy: clamp(pointer.vy * 0.25, -400, 600),
+        r: ball.r,
+        rotation: ball.rotation,
+      });
+    }
+  }
+
+  function updateFallingBalls(dt) {
+    const candidates = usableSurfaces();
+    for (let n = fallingBalls.length - 1; n >= 0; n--) {
+      const ball = fallingBalls[n];
+      const previousBottom = ball.y + ball.r * 0.85;
+      ball.vy += GRAVITY * dt;
+      ball.vx *= Math.exp(-0.8 * dt);
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      ball.rotation += (ball.vx * dt) / ball.r;
+      const bottom = ball.y + ball.r * 0.85;
+      let landed = false;
+
+      for (const surface of candidates) {
+        if (landed) break;
+        if (ball.x < surface.left || ball.x > surface.rect.right - PILE_INSET) continue;
+        for (const object of surface.objects) {
+          const position = objectPosition(surface, object);
+          const top = position.ground - (object.type === "ball" ? object.r * 1.85 : snowmanHeight(object) * 0.9);
+          const width = object.type === "ball" ? object.r * 0.95 : object.body;
+          if (Math.abs(ball.x - position.x) > width || previousBottom > top + 2 || bottom < top) continue;
+          if (object.type === "ball") buildSnowman(surface, object, ball.r);
+          else {
+            object.wobble = performance.now() / 1000;
+            burst(ball.x, top, 12, 130);
+          }
+          landed = true;
+          break;
+        }
+        if (landed) break;
+        const ground = groundAt(surface, ball.x);
+        if (previousBottom <= ground && bottom >= ground) {
+          addObject(surface, { type: "ball", offset: ball.x - surface.rect.left, r: ball.r, rotation: ball.rotation });
+          burst(ball.x, ground, 5, 70);
+          landed = true;
+        }
+      }
+      if (landed || ball.y > height + 80) fallingBalls.splice(n, 1);
+    }
+  }
+
+  function cancelTouchHold() {
+    if (!touchHold) return;
+    clearTimeout(touchHold.timer);
+    touchHold = null;
+    root.classList.remove("snow-holding");
+  }
+
+  function onPointerDown(event) {
+    suppressNextClick = false;
+    if (held || touchHold || event.button !== 0 || !event.isPrimary) return;
+    const x = event.clientX;
+    const y = event.clientY;
+    const target = findTarget(x, y);
+    if (!target) return;
+
+    // Auf dem Handy erst nach kurzem Halten greifen, damit normales Scrollen weiter klappt.
+    if (event.pointerType === "touch") {
+      root.classList.add("snow-holding");
+      touchHold = {
+        id: event.pointerId,
+        startX: x,
+        startY: y,
+        x,
+        y,
+        timer: setTimeout(() => {
+          const hold = touchHold;
+          touchHold = null;
+          const again = findTarget(hold.x, hold.y);
+          if (again && grab(again, hold.x, hold.id)) navigator.vibrate?.(8);
+          else root.classList.remove("snow-holding");
+        }, TOUCH_HOLD_MS),
+      };
+      return;
+    }
+
+    event.preventDefault();
+    if (grab(target, x, event.pointerId)) {
+      try {
+        root.setPointerCapture(event.pointerId);
+      } catch {
+        // Ohne Capture klappt es trotzdem, solange der Zeiger im Fenster bleibt.
+      }
+    }
+  }
+
+  function onPointerEnd(event) {
+    if (touchHold && event.pointerId === touchHold.id) cancelTouchHold();
+    if (held && event.pointerId === held.pointerId) release();
   }
 
   function updateSurfaces(dt) {
@@ -541,15 +1088,17 @@ function startSnow() {
   // daher bewegt der Browser das Canvas ohne Verzögerung mit der Seite.
   function placePileCanvas(surface, rect) {
     const cssWidth = Math.round(rect.width - PILE_INSET * 2 + PILE_PAD * 2);
-    if (cssWidth !== surface.cssWidth) {
+    const cssHeight = surface.base + 4;
+    if (cssWidth !== surface.cssWidth || cssHeight !== surface.cssHeight) {
       surface.cssWidth = cssWidth;
+      surface.cssHeight = cssHeight;
       surface.canvas.width = Math.round(cssWidth * dpr);
-      surface.canvas.height = Math.round(PILE_CANVAS_HEIGHT * dpr);
+      surface.canvas.height = Math.round(cssHeight * dpr);
       surface.canvas.style.width = `${cssWidth}px`;
-      surface.canvas.style.height = `${PILE_CANVAS_HEIGHT}px`;
+      surface.canvas.style.height = `${cssHeight}px`;
     }
     const docX = Math.round((rect.left + scrollX + PILE_INSET - PILE_PAD) * 2) / 2;
-    const docY = Math.round((rect.top + scrollY - PILE_BASE) * 2) / 2;
+    const docY = Math.round((rect.top + scrollY - surface.base) * 2) / 2;
     if (docX !== surface.docX || docY !== surface.docY) {
       surface.docX = docX;
       surface.docY = docY;
@@ -633,10 +1182,11 @@ function startSnow() {
   }
 
   function drawPile(surface, time) {
+    placePileCanvas(surface, surface.rect);
     const { heights, step } = surface;
     const ctx = surface.ctx;
     const left = PILE_PAD;
-    const top = PILE_BASE;
+    const top = surface.base;
     const right = left + step * (heights.length - 1);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
@@ -674,6 +1224,22 @@ function startSnow() {
       ctx.fillRect(x - 0.6, y - 2, 1.2, 4);
       ctx.fillRect(x - 2, y - 0.6, 4, 1.2);
     }
+
+    if (!surface.objects.length) return;
+    // Ab hier in Viewport-Koordinaten zeichnen, verschoben auf die Lage der Canvas.
+    const originX = surface.docX - scrollX;
+    const originY = surface.docY - scrollY;
+    ctx.setTransform(dpr, 0, 0, dpr, -originX * dpr, -originY * dpr);
+    ctx.globalAlpha = surface.alpha;
+    for (const object of surface.objects) {
+      const position = objectPosition(surface, object);
+      if (object.type === "snowman") {
+        drawSnowman(ctx, position.x, position.ground, object, time);
+      } else {
+        drawShadow(ctx, position.x, position.ground, object.r);
+        drawBall(ctx, position.x, position.ground - object.r * 0.85, object.r, object.rotation);
+      }
+    }
   }
 
   let lastTime = performance.now();
@@ -684,6 +1250,7 @@ function startSnow() {
 
     updateSurfaces(dt);
     updateFlakes(dt, time);
+    updateFallingBalls(dt);
     updatePuffs(dt);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -700,6 +1267,17 @@ function startSnow() {
       ctx.drawImage(softSprite, puff.x - puff.size, puff.y - puff.size, puff.size * 2, puff.size * 2);
     }
 
+    ctx.globalAlpha = 1;
+    for (const ball of fallingBalls) drawBall(ctx, ball.x, ball.y, ball.r, ball.rotation);
+    if (held) {
+      if (held.mode === "air") {
+        ctx.globalAlpha = 0.25;
+        drawShadow(ctx, held.x, held.y + held.r + 10, held.r * 0.8);
+        ctx.globalAlpha = 1;
+      }
+      drawBall(ctx, held.x, held.y, held.r, held.rotation);
+    }
+
     for (const flake of flakes) if (flake.layer === 2) drawFlake(flake);
     requestAnimationFrame(frame);
   }
@@ -707,7 +1285,28 @@ function startSnow() {
   resize();
   addEventListener("resize", resize, { passive: true });
   addEventListener("pointermove", onPointerMove, { passive: true });
+  addEventListener("pointerdown", onPointerDown);
+  addEventListener("pointerup", onPointerEnd);
+  addEventListener("pointercancel", onPointerEnd);
+  // Solange ein Schneeball gehalten wird, darf der Finger nicht die Seite scrollen.
+  document.addEventListener("touchmove", (event) => held && event.preventDefault(), { passive: false });
+  document.addEventListener("contextmenu", (event) => (held || touchHold) && event.preventDefault());
+  // Nach dem Ziehen keinen Link öffnen, auf dem der Schnee zufällig liegt.
+  addEventListener(
+    "click",
+    (event) => {
+      if (!suppressNextClick) return;
+      suppressNextClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true,
+  );
   document.addEventListener("pointerleave", () => (pointer.active = false));
-  addEventListener("blur", () => (pointer.active = false));
+  addEventListener("blur", () => {
+    pointer.active = false;
+    cancelTouchHold();
+    if (held) release();
+  });
   requestAnimationFrame(frame);
 }
