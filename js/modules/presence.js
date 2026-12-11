@@ -25,9 +25,15 @@ const IDLE_ACTIVITY = {
   offline: { icon: "fa-regular fa-moon", text: "Nicht online, schreib mir trotzdem" },
 };
 
+const ORIGINAL_TITLE = document.title;
+const FAVICON_SIZE = 64;
+const FAVICON_DOT_COLORS = { online: "#23a55a", idle: "#f0b232", dnd: "#f23f43" };
+
 let presence = null;
 let hero = null;
 let contactPill = null;
+let faviconLogo = null;
+let faviconStatus = null;
 
 /* ---------- Daten ---------- */
 
@@ -112,7 +118,7 @@ function buildHero() {
       </a>
       <div class="live-progress" hidden><i></i><span></span></div>
     </div>`;
-  select("#top .container").prepend(root);
+  select("#hero-live").prepend(root);
 
   return {
     root,
@@ -171,9 +177,68 @@ function renderHero() {
   }
 }
 
+/* ---------- Tab-Titel und Favicon ---------- */
+
+function tabTitle() {
+  const { status, activity } = presence;
+  if (activity?.kind === "spotify") return `🎵 Max hört ${activity.text}`;
+  if (activity?.kind === "game") return `🎮 Max ${activity.text.replace(/^Spielt/, "spielt")}`;
+  const texts = { online: "Max ist online", idle: "Max ist kurz weg", dnd: "Max ist beschäftigt", offline: "Max ist offline" };
+  return `${texts[status]} · DropzZ`;
+}
+
+function updateTitle() {
+  document.title = document.hidden && presence ? tabTitle() : ORIGINAL_TITLE;
+}
+
+function drawFavicon() {
+  const link = select('link[rel="icon"]');
+  const color = FAVICON_DOT_COLORS[faviconStatus];
+  if (!link || !faviconLogo?.complete || !faviconLogo.naturalWidth) return;
+  link.dataset.originalHref ||= link.href;
+  if (!color) {
+    link.href = link.dataset.originalHref;
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = FAVICON_SIZE;
+  const ctx = canvas.getContext("2d");
+  const scale = Math.min(FAVICON_SIZE / faviconLogo.naturalWidth, FAVICON_SIZE / faviconLogo.naturalHeight);
+  const width = faviconLogo.naturalWidth * scale;
+  const height = faviconLogo.naturalHeight * scale;
+  ctx.drawImage(faviconLogo, (FAVICON_SIZE - width) / 2, (FAVICON_SIZE - height) / 2, width, height);
+
+  ctx.beginPath();
+  ctx.arc(50, 50, 14, 0, Math.PI * 2);
+  ctx.fillStyle = "#0d0f12";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(50, 50, 10, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  link.href = canvas.toDataURL("image/png");
+}
+
+function updateFavicon() {
+  if (presence.status === faviconStatus) return;
+  faviconStatus = presence.status;
+  if (!faviconLogo) {
+    const link = select('link[rel="icon"]');
+    if (!link) return;
+    faviconLogo = new Image();
+    faviconLogo.addEventListener("load", drawFavicon);
+    faviconLogo.src = link.href;
+    return;
+  }
+  drawFavicon();
+}
+
 function render() {
   if (!presence) return;
   renderHero();
+  updateTitle();
+  updateFavicon();
   if (contactPill) {
     contactPill.card.dataset.presence = presence.status;
     contactPill.label.textContent = STATUS_LABELS[presence.status];
@@ -235,7 +300,7 @@ function connectSocket(userId) {
 
 export async function initDiscordPresence() {
   const userId = new URLSearchParams(location.search).get("lanyard") || accounts.discordId;
-  if (!userId || !select("#top .container")) return;
+  if (!userId || !select("#hero-live")) return;
 
   hero = buildHero();
   contactPill = buildContactPill();
@@ -248,6 +313,8 @@ export async function initDiscordPresence() {
 
   if ("WebSocket" in window) connectSocket(userId);
   else setInterval(() => !document.hidden && fetchPresence(userId), POLL_MS);
+
+  document.addEventListener("visibilitychange", updateTitle);
 
   // Spielzeit und Spotify-Fortschritt laufen auch ohne neue Daten weiter.
   setInterval(() => !document.hidden && render(), TICK_MS);

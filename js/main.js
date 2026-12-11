@@ -13,6 +13,7 @@ import { isWinterSeason, initWinterTheme } from "./modules/winter.js";
 import { getNewYearMode, initNewYear } from "./modules/silvester.js";
 import { initCardTilt } from "./modules/tilt.js";
 import { initDiscordPresence } from "./modules/presence.js";
+import { initLocalTime } from "./modules/local-time.js";
 
 document.documentElement.classList.add("js");
 
@@ -31,6 +32,7 @@ initScrollTracking();
 initCursorGlow();
 initCardTilt();
 initDiscordPresence();
+initLocalTime();
 if (isWinterSeason()) initWinterTheme();
 const newYearMode = getNewYearMode();
 if (newYearMode) initNewYear(newYearMode);
