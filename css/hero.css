@@ -525,28 +525,36 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px;
-  border: 1px dashed var(--color-line);
-  border-radius: 14px;
-  color: var(--color-muted);
-  font-size: 14px;
+  padding: 12px 18px 12px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: var(--color-panel);
+  box-shadow: 0 20px 50px -35px #000;
+  color: var(--color-text-soft);
+  font-size: 14.5px;
   animation: slide-up 0.6s var(--ease-out) 0.1s both;
 }
 
 .local-time-icon {
-  width: 18px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f0c67418;
   color: var(--color-yellow);
   text-align: center;
 }
 
 .local-time b {
   color: var(--color-text);
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .local-time small {
   display: block;
-  color: var(--color-comment);
+  color: var(--color-muted);
   font-size: 13px;
 }
