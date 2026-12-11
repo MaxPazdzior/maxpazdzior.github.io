@@ -727,9 +727,9 @@
 .coding-chart {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: 30px;
   align-items: end;
   gap: 5px;
-  height: 30px;
   margin-bottom: 14px;
 }
 
