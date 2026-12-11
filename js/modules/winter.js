@@ -671,6 +671,9 @@ function startSnow() {
   }
 
   function onPointerMove(event) {
+    // Nur die Maus wischt Schnee weg und schiebt Flocken. Mit dem Finger blitzte es auf dem
+    // Handy (z. B. S21 Ultra mit Brave) beim Wischen über die Haufen schwarz auf.
+    if (event.pointerType !== "mouse") return;
     const now = performance.now();
     const x = event.clientX;
     const y = event.clientY;
