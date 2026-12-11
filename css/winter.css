@@ -138,11 +138,18 @@ html[data-snow-cursor="pointer"] * {
   cursor: pointer !important;
 }
 
-.snow-holding,
-.snow-holding * {
-  -webkit-user-select: none !important;
-  user-select: none !important;
-  -webkit-touch-callout: none !important;
+/* Android legt beim Gedrückthalten eine dunkle Tipp-Hervorhebung über Links und Karten.
+   Auf dem Schnee sah das wie schwarzes Flackern aus. */
+.winter {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Beim Halten eines Schneeballs keinen Text markieren. Nur am body, nicht an jedem Element:
+   ein Selektor wie "*" ließe das Handy die ganze Seite neu berechnen. */
+.snow-holding body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .snow-pile {
