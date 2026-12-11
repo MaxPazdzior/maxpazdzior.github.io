@@ -3,7 +3,7 @@ import { select, escapeHtml, scrollToSection } from "../utils/dom.js";
 import { copyToClipboard } from "../utils/feedback.js";
 import { snippets, openSnippet, showRandomSnippet } from "./snippet-viewer.js";
 import { openGallery, isLightboxOpen } from "./lightbox.js";
-import { focusTerminal } from "./terminal.js";
+import { focusTerminal, runTerminalCommand } from "./terminal.js";
 
 const TERMINAL_FOCUS_DELAY_MS = 600;
 
@@ -46,6 +46,15 @@ const actions = [
     run: () => {
       scrollToSection("#top");
       setTimeout(focusTerminal, TERMINAL_FOCUS_DELAY_MS);
+    },
+  },
+  {
+    title: "Snake spielen",
+    kind: "Spiel",
+    icon: "fa-solid fa-worm",
+    run: () => {
+      scrollToSection("#top");
+      setTimeout(() => runTerminalCommand("snake"), TERMINAL_FOCUS_DELAY_MS);
     },
   },
   { title: "Nach oben", kind: "Aktion", icon: "fa-solid fa-arrow-up", run: () => scrollToSection("#top") },

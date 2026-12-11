@@ -3,10 +3,12 @@ import { select, escapeHtml, wait, scrollToSection, prefersReducedMotion } from 
 import { formatDate } from "../utils/dates.js";
 import { trainingProgress } from "./umschulung.js";
 import { formatLekReport } from "./lek-tracker.js";
+import { startSnake } from "./snake.js";
+import { describePresence } from "./presence.js";
 
 const PROMPT = '<span class="prompt-arrow">➜</span> <span class="prompt-path">~</span> ';
 const INTRO_COMMANDS = ["whoami", "projekte"];
-const HELP_COMMANDS = ["whoami", "projekte", "skills", "hobbys", "umschulung", "lek", "ziel", "r6", "musik", "discord", "code", "clear"];
+const HELP_COMMANDS = ["whoami", "projekte", "skills", "hobbys", "umschulung", "lek", "ziel", "r6", "musik", "discord", "code", "snake", "clear"];
 const SCROLL_DELAY_MS = 500;
 
 const terminal = select("#terminal");
@@ -38,7 +40,11 @@ const commands = {
     `${profile.music.favoriteGenre}, ganz vorne ${highlight(profile.music.favoriteArtist)}. Sonst fast alles.\nSpotify: ${highlight(accounts.spotify)}`,
   ziel: () => `Nach der Umschulung: ${highlight(profile.goalLong)}.`,
   ibb: () => `Institut für berufliche Bildung. Gerade dran:\n${profile.currentClasses}`,
-  discord: () => `Name: ${highlight(accounts.discord)}\nServer: Gaming, Programmieren und Changelogs\n${accounts.discordInvite}`,
+  discord: () => {
+    const presence = describePresence();
+    const status = presence ? `\nGerade: ${highlight(escapeHtml(presence))}` : "";
+    return `Name: ${highlight(accounts.discord)}${status}\nServer: Gaming, Programmieren und Changelogs\n${accounts.discordInvite}`;
+  },
   steam: () => `steamcommunity.com/id/${highlight(accounts.steam)}`,
   twitch: () => `twitch.tv/${highlight(accounts.twitch)}`,
   github: () => `github.com/${highlight(accounts.github)}`,
@@ -75,6 +81,10 @@ function print(html, className = "terminal-output") {
 
 function respond(command) {
   const lowerCase = command.toLowerCase();
+  if (lowerCase === "snake") {
+    launchSnake();
+    return;
+  }
   if (lowerCase === "clear") {
     output.innerHTML = "";
     return;
@@ -94,6 +104,21 @@ function respond(command) {
 
   const handler = commands[lowerCase];
   print(handler ? handler() : `Befehl nicht gefunden: ${escapeHtml(command)}. Tippe ${highlight("help")}.`);
+}
+
+function launchSnake() {
+  const host = print("");
+  inputLine.classList.remove("is-visible");
+  input.blur();
+  startSnake(host, terminal, ({ score, highscore, isNewRecord, hasWon }) => {
+    const verdict = hasWon ? "Durchgespielt!" : "Game over.";
+    const record = isNewRecord ? highlight(`Neuer Rekord: ${score}!`) : `Rekord: ${highscore}`;
+    print(`${verdict} Punkte: ${highlight(score)} · ${record}\nNochmal? Tippe ${highlight("snake")}.`);
+    inputLine.classList.add("is-visible");
+    terminal.scrollTop = terminal.scrollHeight;
+    if (matchMedia("(pointer: fine)").matches) focusTerminal();
+  });
+  terminal.scrollTop = terminal.scrollHeight;
 }
 
 const history = [];
@@ -141,6 +166,14 @@ export async function runTerminalIntro() {
   print(`Jetzt du: tippe ${highlight("help")} und drück Enter.`);
   inputLine.classList.add("is-visible");
   terminal.scrollTop = terminal.scrollHeight;
+}
+
+export async function runTerminalCommand(command) {
+  if (!inputLine.classList.contains("is-visible")) return;
+  await typeCommand(command);
+  history.push(command);
+  historyIndex = history.length;
+  respond(command);
 }
 
 export function focusTerminal() {

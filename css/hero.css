@@ -238,3 +238,72 @@
     margin-left: 0;
   }
 }
+
+/* ---------- Snake im Terminal ---------- */
+
+.snake {
+  white-space: normal;
+}
+
+.snake-board {
+  display: grid;
+  grid-template-columns: repeat(var(--snake-cols), 14px);
+  grid-auto-rows: 14px;
+  gap: 2px;
+  width: max-content;
+  padding: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: #0a0c0f;
+  outline: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.snake-board i {
+  border-radius: 3px;
+  background: #ffffff08;
+}
+
+.snake-board i.is-body {
+  background: var(--color-green);
+}
+
+.snake-board i.is-head {
+  background: #a8f0c4;
+  box-shadow: 0 0 10px #6fcf9799;
+}
+
+.snake-board i.is-food {
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px #ff6b4aaa;
+  animation: pulse-food 1s ease-in-out infinite alternate;
+}
+
+.snake.is-over .snake-board {
+  opacity: 0.55;
+}
+
+.snake-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+.snake-score {
+  color: var(--color-yellow);
+}
+
+.snake-hint {
+  color: var(--color-comment);
+}
+
+@keyframes pulse-food {
+  to {
+    transform: scale(0.7);
+  }
+}
