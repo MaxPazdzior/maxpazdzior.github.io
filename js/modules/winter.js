@@ -38,7 +38,6 @@ const BALL_MAX = 22;
 const ROLL_PICKUP = 0.1;
 const ROLL_GROWTH = 1.6;
 const GRAB_MIN_SNOW = 0.8;
-const TOUCH_HOLD_MS = 220;
 const MAX_SNOW_OBJECTS = 40;
 const GRAVITY = 1500;
 const SCARF_COLORS = ["#e0303c", "#2f80ed", "#1fa463", "#f2994a", "#b65cff"];
@@ -541,7 +540,6 @@ function startSnow() {
   const isTouchDevice = matchMedia("(pointer: coarse)").matches;
   const SPARKLE_INTERVAL = isTouchDevice ? 0.15 : 0;
   let held = null;
-  let touchHold = null;
   let suppressNextClick = false;
   let cursorState = "";
 
@@ -676,14 +674,7 @@ function startSnow() {
     const now = performance.now();
     const x = event.clientX;
     const y = event.clientY;
-    if (touchHold && event.pointerId === touchHold.id) {
-      if (Math.hypot(x - touchHold.startX, y - touchHold.startY) > 10) cancelTouchHold();
-      else {
-        touchHold.x = x;
-        touchHold.y = y;
-      }
-    }
-    const brushing = !held && !touchHold;
+    const brushing = !held;
     if (pointer.active && now - pointer.time < 200) {
       const elapsed = Math.max(8, now - pointer.time) / 1000;
       pointer.vx = pointer.vx * 0.5 + ((x - pointer.x) / elapsed) * 0.5;
@@ -1005,39 +996,15 @@ function startSnow() {
     }
   }
 
-  function cancelTouchHold() {
-    if (!touchHold) return;
-    clearTimeout(touchHold.timer);
-    touchHold = null;
-  }
-
+  // Schneebälle gibt es nur mit der Maus. Auf Handy und Tablet blitzte es beim Greifen
+  // und Abstellen schwarz auf, daher bleibt es dort beim Schnee zum Wegwischen.
   function onPointerDown(event) {
     suppressNextClick = false;
-    if (held || touchHold || event.button !== 0 || !event.isPrimary) return;
+    if (held || event.pointerType !== "mouse" || event.button !== 0 || !event.isPrimary) return;
     const x = event.clientX;
     const y = event.clientY;
     const target = findTarget(x, y);
     if (!target) return;
-
-    // Auf dem Handy erst nach kurzem Halten greifen, damit normales Scrollen weiter klappt.
-    // Bewusst keine Klasse am <html> setzen: jede Stiländerung dort zeichnet auf dem Handy
-    // die ganze Seite neu (samt Nordlicht-Unschärfe) und blitzt dabei schwarz auf.
-    if (event.pointerType === "touch") {
-      touchHold = {
-        id: event.pointerId,
-        startX: x,
-        startY: y,
-        x,
-        y,
-        timer: setTimeout(() => {
-          const hold = touchHold;
-          touchHold = null;
-          const again = findTarget(hold.x, hold.y);
-          if (again && grab(again, hold.x, hold.id)) navigator.vibrate?.(8);
-        }, TOUCH_HOLD_MS),
-      };
-      return;
-    }
 
     event.preventDefault();
     if (grab(target, x, event.pointerId)) {
@@ -1050,7 +1017,6 @@ function startSnow() {
   }
 
   function onPointerEnd(event) {
-    if (touchHold && event.pointerId === touchHold.id) cancelTouchHold();
     if (held && event.pointerId === held.pointerId) release();
   }
 
@@ -1337,11 +1303,8 @@ function startSnow() {
   addEventListener("pointerdown", onPointerDown);
   addEventListener("pointerup", onPointerEnd);
   addEventListener("pointercancel", onPointerEnd);
-  // Solange ein Schneeball gehalten wird, darf der Finger nicht die Seite scrollen.
-  document.addEventListener("touchmove", (event) => held && event.preventDefault(), { passive: false });
-  document.addEventListener("contextmenu", (event) => (held || touchHold) && event.preventDefault());
-  // Beim Halten keinen Text markieren – per Ereignis statt per CSS-Klasse, damit nichts neu gezeichnet wird.
-  document.addEventListener("selectstart", (event) => (held || touchHold) && event.preventDefault());
+  document.addEventListener("contextmenu", (event) => held && event.preventDefault());
+  document.addEventListener("selectstart", (event) => held && event.preventDefault());
   // Nach dem Ziehen keinen Link öffnen, auf dem der Schnee zufällig liegt.
   addEventListener(
     "click",
@@ -1356,7 +1319,6 @@ function startSnow() {
   document.addEventListener("pointerleave", () => (pointer.active = false));
   addEventListener("blur", () => {
     pointer.active = false;
-    cancelTouchHold();
     if (held) release();
   });
   requestAnimationFrame(frame);
