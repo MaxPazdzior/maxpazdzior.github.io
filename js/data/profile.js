@@ -24,7 +24,7 @@ export const accounts = {
   discordInvite: "discord.gg/6SBat4xr5S",
   // Adresse des eigenen Cloudflare Workers aus worker/ (trägt "npm run setup" automatisch ein).
   // Über ihn laufen Gästebuch, Besucherzähler, Discord-Status, Wetter und Bilder. Leer = Live-Funktionen aus.
-  workerUrl: "",
+  workerUrl: "https://dropzz-gaestebuch.restless-limit-5548.workers.dev",
   github: "maxpazdzior",
   linkedin: "max-pazdzior",
   spotify: "rs_dropzz",
