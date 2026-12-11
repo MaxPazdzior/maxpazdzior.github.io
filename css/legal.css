@@ -141,13 +141,6 @@
   line-height: 1.7;
 }
 
-.legal-todo {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: #f0c67426;
-  color: var(--color-yellow);
-}
-
 .legal-facts {
   display: grid;
   gap: 1px;
