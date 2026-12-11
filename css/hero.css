@@ -617,6 +617,16 @@
   gap: 14px;
 }
 
+/* Mehr Luft in den Karten links: So sind sie zusammen so hoch wie das
+   offene Formular im Gästebuch, und die Reihe springt beim Schreiben nicht. */
+@media (min-width: 1001px) {
+  .hero-top.has-guestbook .hero-live > .live-status,
+  .hero-top.has-guestbook .hero-live > .hero-card {
+    padding-top: 26px;
+    padding-bottom: 26px;
+  }
+}
+
 .hero-live {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
