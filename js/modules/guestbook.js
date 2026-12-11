@@ -83,6 +83,7 @@ function buildCard() {
       </div>
     </form>
     <form class="guestbook-form guestbook-login" hidden novalidate>
+      <input type="text" name="username" value="max" autocomplete="username" hidden>
       <label class="guestbook-field">
         <span>Admin-Passwort</span>
         <input name="password" type="password" autocomplete="current-password" required>
@@ -258,7 +259,7 @@ export function initGuestbook() {
     card.classList.toggle("is-writing", target !== view);
     target.querySelectorAll(".guestbook-error").forEach((element) => (element.hidden = true));
     if (target === view) select(".guestbook-open", card).focus();
-    else select("input:not([type=hidden]):not(.guestbook-trap), textarea", target)?.focus();
+    else select("input:not([hidden]):not(.guestbook-trap), textarea", target)?.focus();
   };
 
   const showError = (target, message) => {
