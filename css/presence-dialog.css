@@ -1,0 +1,315 @@
+/* Großansicht der Discord-Kachel (js/modules/presence-dialog.js) */
+
+.presence-dialog {
+  --presence-color: #80848e;
+  width: min(560px, calc(100vw - 28px));
+  max-height: min(86vh, 760px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 22px;
+  background: var(--color-panel);
+  box-shadow: 0 40px 120px -30px #000;
+  color: var(--color-text-soft);
+  overscroll-behavior: contain;
+}
+
+.presence-dialog[open] {
+  animation: pd-in 0.35s var(--ease-out);
+}
+
+.presence-dialog::backdrop {
+  background: #05070acc;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.presence-dialog[data-presence="online"] {
+  --presence-color: #23a55a;
+}
+
+.presence-dialog[data-presence="idle"] {
+  --presence-color: #f0b232;
+}
+
+.presence-dialog[data-presence="dnd"] {
+  --presence-color: #f23f43;
+}
+
+.pd-inner {
+  position: relative;
+  padding: 24px;
+}
+
+.pd-content {
+  display: grid;
+  gap: 18px;
+}
+
+.pd-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-panel-dark);
+  color: var(--color-muted);
+  font-size: 15px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.pd-close:hover,
+.pd-close:focus-visible {
+  border-color: #ffffff30;
+  color: var(--color-text);
+}
+
+/* Kopf: Profilbild, Name, Status und Geräte */
+
+.pd-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-right: 44px;
+}
+
+.pd-avatar.live-avatar {
+  width: 84px;
+  height: 84px;
+  font-size: 36px;
+}
+
+.pd-avatar .live-dot {
+  width: 24px;
+  height: 24px;
+  border-width: 4px;
+}
+
+.pd-who {
+  min-width: 0;
+}
+
+.pd-who h2 {
+  margin: 0;
+  color: var(--color-text);
+  font: 600 24px/1.2 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.pd-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.pd-devices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 8px 0 0;
+  color: var(--color-comment);
+  font-size: 13px;
+}
+
+.pd-devices i {
+  margin-right: 6px;
+}
+
+.pd-custom {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-panel-dark);
+  overflow-wrap: anywhere;
+}
+
+.pd-custom i {
+  color: var(--color-comment);
+}
+
+/* Aktivitäten */
+
+.pd-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-activity {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-panel-dark);
+}
+
+.pd-activity[data-kind="spotify"] {
+  border-color: #1ed76033;
+  background: linear-gradient(135deg, #1ed76012, transparent 60%), var(--color-panel-dark);
+}
+
+.pd-media {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--presence-color) 12%, transparent);
+  color: var(--presence-color);
+  font-size: 30px;
+}
+
+.pd-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-kind="spotify"] .pd-media,
+[data-kind="spotify"] .pd-label i {
+  color: #1ed760;
+}
+
+[data-kind="coding"] .pd-media,
+[data-kind="coding"] .pd-label i {
+  color: var(--color-blue);
+}
+
+.pd-text {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pd-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-comment);
+  font: 600 11.5px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pd-label:empty {
+  display: none;
+}
+
+.pd-text h3 {
+  margin: 2px 0;
+  color: var(--color-text);
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.pd-text p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.pd-progress.live-progress {
+  margin-top: 8px;
+}
+
+.pd-progress.live-progress i {
+  min-width: 0;
+}
+
+.pd-text .pd-time {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  color: var(--color-comment);
+  font: 12.5px var(--font-mono);
+}
+
+.pd-link {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  color: var(--color-text-soft);
+  font-size: 13px;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.pd-link:hover {
+  border-color: #ffffff30;
+  color: var(--color-text);
+}
+
+[data-kind="spotify"] .pd-link {
+  border-color: #1ed76040;
+  color: #1ed760;
+}
+
+.pd-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-comment);
+  font-size: 12.5px;
+}
+
+@keyframes pd-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@media (max-width: 520px) {
+  .pd-inner {
+    padding: 18px;
+  }
+
+  .pd-head {
+    gap: 14px;
+  }
+
+  .pd-avatar.live-avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 28px;
+  }
+
+  .pd-activity {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .pd-media {
+    width: 64px;
+    height: 64px;
+    font-size: 24px;
+  }
+}

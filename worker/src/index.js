@@ -145,6 +145,10 @@ function readWeather(env) {
     latitude: env.WEATHER_LATITUDE,
     longitude: env.WEATHER_LONGITUDE,
     current: "temperature_2m,weather_code,is_day",
+    // Sonnenauf- und -untergang für die Dämmerung im animierten Wetter-Hintergrund
+    daily: "sunrise,sunset",
+    forecast_days: "1",
+    timeformat: "unixtime",
     timezone: "Europe/Berlin",
   });
   return cachedJson(url.toString(), 10 * 60_000);

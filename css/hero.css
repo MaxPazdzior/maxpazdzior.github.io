@@ -325,6 +325,36 @@
   transition: background 0.4s, border-color 0.4s;
 }
 
+/* Die Kachel öffnet per Klick die Großansicht (js/modules/presence-dialog.js). */
+.live-status[role="button"] {
+  cursor: pointer;
+}
+
+.live-status[role="button"]:hover {
+  border-color: #ffffff30;
+}
+
+.live-status:focus-visible {
+  outline: 2px solid var(--presence-color);
+  outline-offset: 3px;
+}
+
+.live-expand {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--color-comment);
+  font-size: 12px;
+  opacity: 0.55;
+  transition: opacity 0.2s, color 0.2s, transform 0.2s;
+}
+
+.live-status:hover .live-expand,
+.live-status:focus-visible .live-expand {
+  color: var(--color-text-soft);
+  opacity: 1;
+  transform: scale(1.15);
+}
+
 .live-status[data-presence="online"] {
   --presence-color: #23a55a;
 }
@@ -376,6 +406,7 @@
 
 .live-body {
   display: grid;
+  flex: 1;
   gap: 4px;
   min-width: 0;
 }
@@ -414,11 +445,6 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-}
-
-.live-activity[href]:hover b {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .live-art {
@@ -515,11 +541,6 @@
   gap: 9px;
   min-width: 0;
   font-size: 13.5px;
-}
-
-.live-more-item[href]:hover b {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .live-more-art {

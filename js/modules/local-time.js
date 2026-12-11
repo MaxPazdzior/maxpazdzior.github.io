@@ -2,6 +2,7 @@ import { profile } from "../data/profile.js";
 import { select } from "../utils/dom.js";
 import { workerUrl, workerFetch } from "../utils/worker.js";
 import { HOLIDAY_START, HOLIDAY_HIDE_AFTER } from "./holiday-countdown.js";
+import { createWeatherScene } from "./weather-scene.js";
 
 // Uhrzeit bei Max (Deutschland), egal wo die Besucher gerade sind.
 const TIME_ZONE = "Europe/Berlin";
@@ -150,10 +151,12 @@ function describeWeather(code, isDay) {
   return { text, icon: `fa-solid ${!isDay && nightIcon ? nightIcon : dayIcon}` };
 }
 
-async function updateWeather(element) {
+async function updateWeather(element, scene) {
   if (document.hidden) return;
   try {
-    const { current } = await (await workerFetch("/api/weather")).json();
+    const data = await (await workerFetch("/api/weather")).json();
+    const { current } = data;
+    scene.update(data);
     const weather = describeWeather(current.weather_code, current.is_day === 1);
     if (!weather) return;
     select("i", element).className = weather.icon;
@@ -186,6 +189,9 @@ export function initLocalTime() {
     </span>`;
   row.appendChild(chip);
 
+  const scene = createWeatherScene();
+  chip.prepend(scene.element);
+
   const icon = select(".hero-card-icon", chip);
   const clock = select(".local-clock", chip);
   const status = select(".local-status", chip);
@@ -215,6 +221,6 @@ export function initLocalTime() {
 
   const weather = select(".local-weather", chip);
   if (!workerUrl) return;
-  updateWeather(weather);
-  setInterval(() => updateWeather(weather), WEATHER_REFRESH_MS);
+  updateWeather(weather, scene);
+  setInterval(() => updateWeather(weather, scene), WEATHER_REFRESH_MS);
 }

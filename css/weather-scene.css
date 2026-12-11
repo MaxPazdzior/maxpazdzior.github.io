@@ -1,0 +1,342 @@
+/* Animierter Wetter-Hintergrund der Ortszeit-Kachel (js/modules/weather-scene.js) */
+
+.local-time {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.local-time > :not(.weather-scene) {
+  position: relative;
+  z-index: 1;
+}
+
+.local-time .hero-card-body {
+  text-shadow: 0 1px 8px #000c;
+}
+
+.weather-scene {
+  --sky-top: #1c3352;
+  --sky-bottom: #172234;
+  --cloud: #c9d6e6;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+  /* Links, wo Icon und Text stehen, ist das Bild schwächer. */
+  -webkit-mask-image: linear-gradient(100deg, #0007 0%, #000 60%);
+  mask-image: linear-gradient(100deg, #0007 0%, #000 60%);
+  pointer-events: none;
+  animation: ws-fade-in 1.4s ease both;
+}
+
+.weather-scene[hidden] {
+  display: none;
+}
+
+.weather-scene.is-night {
+  --sky-top: #0c1429;
+  --sky-bottom: #141b2a;
+  --cloud: #8c9ab3;
+}
+
+.weather-scene.is-dawn {
+  --sky-top: #232a4d;
+  --sky-bottom: #4d3040;
+  --cloud: #c7a6b4;
+}
+
+.weather-scene.is-dusk {
+  --sky-top: #1f1c3d;
+  --sky-bottom: #55302a;
+  --cloud: #b893a0;
+}
+
+.weather-scene.is-overcast {
+  --sky-top: #242b35;
+  --sky-bottom: #1b2028;
+  --cloud: #8995a4;
+}
+
+.weather-scene.is-overcast.is-night {
+  --sky-top: #151a22;
+  --sky-bottom: #14171c;
+  --cloud: #5d6878;
+}
+
+.weather-scene.is-overcast:is(.is-dawn, .is-dusk) {
+  --sky-top: #2a2833;
+  --sky-bottom: #3a2b2c;
+  --cloud: #8f8790;
+}
+
+.weather-scene.is-storm {
+  --sky-top: #1a1d26;
+  --sky-bottom: #14171c;
+  --cloud: #4e5767;
+}
+
+.weather-scene i,
+.weather-scene svg {
+  position: absolute;
+  display: block;
+}
+
+/* Sonne mit langsam drehenden Strahlen, in der Dämmerung tief und orange */
+
+.ws-sun {
+  top: -30px;
+  right: -14px;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff4d2 0 24%, #ffd27acc 40%, #ffc8601f 62%, transparent 70%);
+  box-shadow: 0 0 70px 26px #ffc4602a;
+  animation: ws-glow 6s ease-in-out infinite alternate;
+}
+
+.ws-sun::before {
+  content: "";
+  position: absolute;
+  inset: -55%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffd98a1c 0 5deg, transparent 5deg 16deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 18%, transparent 68%);
+  animation: ws-spin 80s linear infinite;
+}
+
+.is-dawn .ws-sun,
+.is-dusk .ws-sun {
+  top: auto;
+  bottom: -46px;
+  right: 22px;
+  background: radial-gradient(circle, #ffe3b8 0 22%, #ff9d5ccc 42%, #ff7a4a24 62%, transparent 70%);
+  box-shadow: 0 0 80px 34px #ff8a4a33;
+}
+
+/* Mond in der echten Phase, mit schwach sichtbarem Rest der Scheibe */
+
+.ws-moon {
+  top: 9px;
+  right: 92px;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px #dfe8ff59);
+  animation: ws-glow 7s ease-in-out infinite alternate;
+}
+
+.ws-moon-dark {
+  fill: #ffffff10;
+}
+
+.ws-moon-lit {
+  fill: #e8edf8;
+}
+
+.ws-star {
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.7;
+  animation: ws-twinkle var(--d) ease-in-out var(--delay) infinite alternate;
+}
+
+/* Wolken aus drei weichen Kreisen, die langsam hin und her ziehen */
+
+.ws-cloud {
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: calc(var(--w) * 0.3);
+  border-radius: 999px;
+  background: var(--cloud);
+  opacity: calc(var(--o) * 0.22);
+  filter: blur(3px);
+  animation: ws-drift var(--d) ease-in-out var(--delay) infinite alternate;
+}
+
+.ws-cloud::before,
+.ws-cloud::after {
+  content: "";
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.ws-cloud::before {
+  left: 16%;
+  bottom: 30%;
+  width: 40%;
+}
+
+.ws-cloud::after {
+  left: 44%;
+  bottom: 18%;
+  width: 32%;
+}
+
+.is-overcast .ws-cloud {
+  opacity: calc(var(--o) * 0.3);
+}
+
+/* Nebel */
+
+.ws-fog {
+  left: -30%;
+  top: var(--y);
+  width: 160%;
+  height: 45%;
+  background: radial-gradient(ellipse at center, #c8d2dc 0, transparent 68%);
+  opacity: 0.16;
+  filter: blur(4px);
+  animation: ws-drift var(--d) ease-in-out infinite alternate;
+}
+
+/* Regen und Schnee: Die Ebene ist ein Größen-Container, damit die Tropfen genau einmal durchfallen. */
+
+.ws-layer {
+  position: absolute;
+  container-type: size;
+}
+
+.ws-rain {
+  inset: -30% -15%;
+  transform: rotate(12deg);
+}
+
+.ws-snow {
+  inset: -10% 0;
+}
+
+.ws-drop {
+  top: 0;
+  left: var(--x);
+  width: 1.5px;
+  height: var(--h);
+  border-radius: 2px;
+  background: linear-gradient(#a9cdff00, #a9cdff);
+  opacity: var(--o);
+  transform: translateY(calc(var(--y) * 1cqh));
+  animation: ws-fall var(--d) linear var(--delay) infinite;
+}
+
+.ws-flake {
+  top: 0;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o);
+  transform: translateY(calc(var(--y) * 1cqh));
+  animation: ws-snowfall var(--d) linear var(--delay) infinite;
+}
+
+/* Blitze bei Gewitter */
+
+.ws-flash {
+  inset: 0;
+  background: #dfe8ff;
+  opacity: 0;
+  animation: ws-flash 9s linear 2s infinite;
+}
+
+.weather-scene.is-paused,
+.weather-scene.is-paused *,
+.weather-scene.is-paused *::before {
+  animation-play-state: paused;
+}
+
+@keyframes ws-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ws-glow {
+  to {
+    opacity: 0.8;
+  }
+}
+
+@keyframes ws-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes ws-twinkle {
+  from {
+    opacity: 0.15;
+  }
+}
+
+@keyframes ws-drift {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+@keyframes ws-fall {
+  from {
+    transform: translateY(-20px);
+  }
+
+  to {
+    transform: translateY(100cqh);
+  }
+}
+
+@keyframes ws-snowfall {
+  0% {
+    transform: translate(0, -8px);
+  }
+
+  25% {
+    transform: translate(var(--sway), 25cqh);
+  }
+
+  50% {
+    transform: translate(0, 50cqh);
+  }
+
+  75% {
+    transform: translate(calc(var(--sway) * -1), 75cqh);
+  }
+
+  100% {
+    transform: translate(0, 100cqh);
+  }
+}
+
+@keyframes ws-flash {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+  }
+
+  87% {
+    opacity: 0.26;
+  }
+
+  88% {
+    opacity: 0.04;
+  }
+
+  90% {
+    opacity: 0.34;
+  }
+
+  93% {
+    opacity: 0;
+  }
+}

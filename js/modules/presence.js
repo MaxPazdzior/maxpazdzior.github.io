@@ -1,5 +1,6 @@
 import { select } from "../utils/dom.js";
 import { workerUrl, workerFetch, proxiedImage } from "../utils/worker.js";
+import { createPresenceDialog } from "./presence-dialog.js";
 
 // Live-Status über Lanyard (https://github.com/Phineas/lanyard). Der eigene Worker fragt Lanyard ab,
 // damit die IP-Adressen der Besucher dort nicht ankommen. Bilder laufen ebenfalls über den Worker.
@@ -34,6 +35,7 @@ const FAVICON_DOT_COLORS = { online: "#23a55a", idle: "#f0b232", dnd: "#f23f43" 
 
 let presence = null;
 let hero = null;
+let dialog = null;
 let contactPill = null;
 let faviconLogo = null;
 let faviconStatus = null;
@@ -58,19 +60,28 @@ function activityArt(activity) {
   const image = activity.assets?.large_image || "";
   if (image.startsWith("mp:external/")) return `https://media.discordapp.net/${image.slice(3)}`;
   if (/^\d+$/.test(image) && /^\d+$/.test(activity.application_id || "")) {
-    return `https://cdn.discordapp.com/app-assets/${activity.application_id}/${image}.png?size=64`;
+    return `https://cdn.discordapp.com/app-assets/${activity.application_id}/${image}.png?size=160`;
   }
   return null;
 }
 
+/** Doppelte und leere Zeilen weglassen, für die Großansicht. */
+function uniqueLines(...lines) {
+  return lines.filter((line, index) => line && lines.indexOf(line) === index);
+}
+
 function spotifyActivity(spotify) {
-  const { song, artist, album_art_url: art, track_id: trackId, timestamps } = spotify;
+  const { song, artist, album, album_art_url: art, track_id: trackId, timestamps } = spotify;
+  const artists = artist.replace(/;/g, ",");
   return {
     kind: "spotify",
     icon: "fa-brands fa-spotify",
+    label: "Hört auf Spotify",
     name: song,
     title: `Hört ${song}`,
-    detail: `von ${artist.replace(/;/g, ",")}`,
+    detail: `von ${artists}`,
+    lines: uniqueLines(`von ${artists}`, album && album !== song ? `Album: ${album}` : null),
+    linkLabel: "Auf Spotify anhören",
     art: art?.startsWith(SPOTIFY_ART_PREFIX) ? proxiedImage(art) : null,
     link: trackId ? `https://open.spotify.com/track/${encodeURIComponent(trackId)}` : null,
     start: timestamps?.start,
@@ -83,20 +94,25 @@ function richActivity(activity) {
   const base = {
     name,
     detail: [activity.details, activity.state].filter(Boolean).join(" · "),
+    lines: uniqueLines(activity.details, activity.state, activity.assets?.large_text, activity.assets?.small_text).filter((line) => line !== name),
     art: proxiedImage(activityArt(activity)),
     start: activity.timestamps?.start,
   };
   if (type === ACTIVITY_PLAYING && CODING_APPS.test(name)) {
-    return { ...base, kind: "coding", icon: "fa-solid fa-code", title: `Codet in ${name}` };
+    return { ...base, kind: "coding", icon: "fa-solid fa-code", label: "Codet gerade", title: `Codet in ${name}` };
   }
-  if (type === ACTIVITY_PLAYING) return { ...base, kind: "game", icon: "fa-solid fa-gamepad", title: `Spielt ${name}` };
+  if (type === ACTIVITY_PLAYING) return { ...base, kind: "game", icon: "fa-solid fa-gamepad", label: "Spielt gerade", title: `Spielt ${name}` };
   if (type === ACTIVITY_STREAMING) {
     const link = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com)\//.test(activity.url || "") ? activity.url : null;
-    return { ...base, kind: "stream", icon: "fa-solid fa-tower-broadcast", title: `Streamt ${activity.details || name}`, detail: activity.state || "", link };
+    const lines = uniqueLines(activity.state, name);
+    return { ...base, kind: "stream", icon: "fa-solid fa-tower-broadcast", label: "Streamt live", title: `Streamt ${activity.details || name}`, detail: activity.state || "", lines, link, linkLabel: "Stream ansehen" };
   }
-  if (type === ACTIVITY_LISTENING) return { ...base, kind: "listening", icon: "fa-solid fa-headphones", title: `Hört ${activity.details || name}`, detail: activity.state || "" };
-  if (type === ACTIVITY_WATCHING) return { ...base, kind: "watching", icon: "fa-solid fa-tv", title: `Schaut ${name}` };
-  if (type === ACTIVITY_COMPETING) return { ...base, kind: "game", icon: "fa-solid fa-trophy", title: `Tritt an in ${name}` };
+  if (type === ACTIVITY_LISTENING) {
+    const lines = uniqueLines(activity.state, activity.assets?.large_text, name);
+    return { ...base, kind: "listening", icon: "fa-solid fa-headphones", label: "Hört gerade", title: `Hört ${activity.details || name}`, detail: activity.state || "", lines };
+  }
+  if (type === ACTIVITY_WATCHING) return { ...base, kind: "watching", icon: "fa-solid fa-tv", label: "Schaut gerade", title: `Schaut ${name}` };
+  if (type === ACTIVITY_COMPETING) return { ...base, kind: "game", icon: "fa-solid fa-trophy", label: "Tritt an", title: `Tritt an in ${name}` };
   return null;
 }
 
@@ -117,6 +133,14 @@ function currentActivities(data) {
   return [];
 }
 
+/** Eigener Discord-Status, z. B. "🎮 Heute Abend Siege", nur mit normalen Emojis. */
+function customStatus(data) {
+  const custom = data.activities?.find((activity) => activity.type === ACTIVITY_CUSTOM);
+  if (!custom) return null;
+  const emoji = custom.emoji && !custom.emoji.id ? custom.emoji.name : "";
+  return [emoji, custom.state].filter(Boolean).join(" ") || null;
+}
+
 function normalize(data) {
   const user = data.discord_user || {};
   const hasAvatar = /^\d+$/.test(user.id || "") && /^(a_)?[0-9a-f]+$/.test(user.avatar || "");
@@ -126,6 +150,9 @@ function normalize(data) {
     avatar: hasAvatar ? proxiedImage(`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96`) : null,
     activity: activities[0] || null,
     activities,
+    name: user.global_name || user.display_name || user.username || null,
+    customStatus: customStatus(data),
+    devices: ["desktop", "mobile", "web"].filter((device) => data[`active_on_discord_${device}`]),
   };
 }
 
@@ -153,15 +180,28 @@ function buildHero() {
       <div class="live-head">
         <span class="live-badge"><i></i>Live</span>
         <span class="live-state">Verbinde mit Discord …</span>
+        <i class="live-expand fa-solid fa-up-right-and-down-left-from-center" title="Alle Details anzeigen"></i>
       </div>
-      <a class="live-activity" target="_blank" rel="noopener">
+      <div class="live-activity">
         <img class="live-art" alt="" width="34" height="34" hidden><i class="live-icon fa-brands fa-discord"></i>
         <span class="live-text"><b>Status wird geladen</b><small></small></span>
-      </a>
+      </div>
       <div class="live-progress" hidden><i></i><span></span></div>
       <div class="live-more" hidden></div>
     </div>`;
   select("#hero-live").prepend(root);
+
+  // Die ganze Kachel öffnet die Großansicht mit allen Infos.
+  root.tabIndex = 0;
+  root.setAttribute("role", "button");
+  root.setAttribute("aria-haspopup", "dialog");
+  root.setAttribute("aria-label", "Discord-Status, alle Details anzeigen");
+  root.addEventListener("click", () => dialog.open(presence));
+  root.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    dialog.open(presence);
+  });
 
   return {
     root,
@@ -181,10 +221,8 @@ function buildHero() {
 }
 
 function createMoreRow() {
-  const row = document.createElement("a");
+  const row = document.createElement("div");
   row.className = "live-more-item";
-  row.target = "_blank";
-  row.rel = "noopener";
   row.innerHTML = `<img class="live-more-art" alt="" width="22" height="22" hidden><i class="live-more-icon"></i>
     <span class="live-more-text"><b></b><small></small></span>`;
   return {
@@ -213,8 +251,6 @@ function renderMore(activities) {
     row.icon.className = `live-more-icon ${activity.icon}`;
     row.title.textContent = activity.title;
     row.meta.textContent = [activity.detail, activity.start ? formatElapsed(activity.start) : ""].filter(Boolean).join(" · ");
-    if (activity.link) row.row.href = activity.link;
-    else row.row.removeAttribute("href");
   });
   hero.more.hidden = activities.length === 0;
 }
@@ -249,8 +285,6 @@ function renderHero() {
   hero.title.textContent = shown.title;
   const elapsed = shown.kind !== "spotify" && shown.start ? formatElapsed(shown.start) : "";
   hero.meta.textContent = [shown.detail, elapsed].filter(Boolean).join(" · ");
-  if (shown.link) hero.activity.href = shown.link;
-  else hero.activity.removeAttribute("href");
 
   const hasProgress = shown.kind === "spotify" && shown.start && shown.end > shown.start;
   hero.progress.hidden = !hasProgress;
@@ -324,6 +358,7 @@ function updateFavicon() {
 function render() {
   if (!presence) return;
   renderHero();
+  dialog.render(presence);
   updateTitle();
   updateFavicon();
   if (contactPill) {
@@ -341,6 +376,7 @@ function update(data) {
 
 function removeAll() {
   hero.root.remove();
+  dialog = { render() {}, open() {} };
   contactPill?.pill.remove();
 }
 
@@ -362,6 +398,7 @@ async function fetchPresence() {
 export async function initDiscordPresence() {
   if (!workerUrl || !select("#hero-live")) return;
 
+  dialog = createPresenceDialog({ statusLabels: STATUS_LABELS, idleActivity: IDLE_ACTIVITY, formatElapsed, formatTrackTime });
   hero = buildHero();
   contactPill = buildContactPill();
 

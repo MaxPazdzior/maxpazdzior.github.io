@@ -25,7 +25,8 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 - **Bildergalerien:** Screenshots der Projekte öffnen sich in einer Lightbox, bedienbar per Maus, Tastatur oder Wischgeste.
 - **Code-Beispiele:** Auszüge aus echten Projekten mit Syntax-Highlighting.
 - **Live-Fortschritt der Umschulung:** Zeitleiste und Kennzahlen werden anhand des aktuellen Datums berechnet.
-- **Discord-Live-Status:** Zeigt über [Lanyard](https://github.com/Phineas/lanyard) alle gleichzeitigen Aktivitäten, z. B. Spotify und VS Code.
+- **Discord-Live-Status:** Zeigt über [Lanyard](https://github.com/Phineas/lanyard) alle gleichzeitigen Aktivitäten, z. B. Spotify und VS Code. Ein Klick auf die Kachel öffnet eine Großansicht mit allen Details.
+- **Live-Wetter in der Ortszeit-Kachel:** Animierter Hintergrund wie in Wetter-Apps (Sonne, Mond mit echter Mondphase, Sterne, Wolken, Regen, Schnee, Nebel, Gewitter, Dämmerung). Vorschau: `?wetter=61,nacht`.
 - **Besucherzähler und Gästebuch:** Live-Zähler und Nachrichten an mich, die ich vorher über `#admin` freigebe.
 - **Datenschutz:** Schriften, Icons und Skripte liegen lokal, Live-Daten laufen über einen eigenen Cloudflare Worker (`worker/`).
   Besucher verbinden sich mit keinem fremden Dienst, eine Content Security Policy erlaubt nur eigene Skripte.
