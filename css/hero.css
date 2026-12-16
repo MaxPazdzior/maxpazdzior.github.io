@@ -476,11 +476,16 @@
   min-width: 0;
 }
 
+/* Höchstens zwei Zeilen, ungekürzt steht alles in der Großansicht. */
 .live-text b,
-.live-text small {
+.live-text small,
+.live-more-text {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 .live-text b {
@@ -573,10 +578,7 @@
 
 .live-more-text {
   min-width: 0;
-  overflow: hidden;
   color: var(--color-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .live-more-text b {
@@ -638,6 +640,22 @@
 
 .hero-live:empty {
   display: none;
+}
+
+/* Solange es die Urlaubskarte gibt, tauscht sie mit Discord den Platz: Der Timer braucht wenig
+   Höhe, der Discord-Status bekommt das hohe Feld neben der Beziehungskarte. */
+@media (min-width: 821px) {
+  .hero-live:has(> .hero-holiday) > .hero-holiday {
+    order: -1;
+  }
+
+  .hero-live:has(> .hero-holiday) > .live-status {
+    order: 1;
+  }
+
+  .hero-live:has(> .hero-holiday) > .hero-love {
+    order: 2;
+  }
 }
 
 .hero-card {

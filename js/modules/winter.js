@@ -30,7 +30,12 @@ const BRUSH_RADIUS = 24;
 const CURSOR_PUSH_RADIUS = 90;
 const SPRITE_SIZE = 96;
 const MAX_PUFFS = 500;
-const BULB_COLORS = ["#ff4d5e", "#ffc94a", "#4ddf8b", "#58a6ff", "#ff7ad9"];
+
+// Lichterkette: Die Aufhängepunkte liegen knapp über der Unterkante der Navigation,
+// so verschwindet das Kabel dahinter (abgeschnitten über .light-string).
+const LIGHTS_HEIGHT = 56;
+const STRAND_TOP = -3;
+const BULB_GLASS = "M-1.6 4.4C-2 6-3.3 7-3.3 9.4a3.3 3.3 0 0 0 6.6 0C3.3 7 2 6 1.6 4.4z";
 
 // Schneebälle und Schneemänner
 const BALL_START = 5;
@@ -127,65 +132,93 @@ function addLightString() {
   addEventListener("resize", render, { passive: true });
 }
 
-function pointOnCurve(t, x0, cx, x1, top, control) {
-  const u = 1 - t;
-  return {
-    x: u * u * x0 + 2 * u * t * cx + t * t * x1,
-    y: u * u * top + 2 * u * t * control + t * t * top,
-    dx: 2 * u * (cx - x0) + 2 * t * (x1 - cx),
-    dy: 2 * u * (control - top) + 2 * t * (top - control),
+/** Zufallszahlen mit festem Startwert, damit die Kette bei jeder Fenstergröße gleich aussieht. */
+function seededRandom(seed) {
+  let state = seed;
+  return (min, max) => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return min + (((t ^ (t >>> 14)) >>> 0) / 4294967296) * (max - min);
   };
 }
 
-function buildLightString(width) {
-  const height = 52;
-  const top = 1;
-  const sag = 15;
-  const spans = Math.max(3, Math.round(width / 160));
-  const spanWidth = width / spans;
-  let wire = "";
-  let hooks = "";
+/** Ein Strang: ungleich breite Bögen, an denen die Birnen senkrecht nach unten hängen. */
+function buildStrand(width, { seed, spanWidth, sag, spacing, bulb }) {
+  const rand = seededRandom(seed);
+  const weights = Array.from({ length: Math.max(2, Math.round(width / spanWidth)) }, () => rand(0.72, 1.28));
+  const unit = width / weights.reduce((sum, weight) => sum + weight, 0);
+  let x = 0;
+  let wire = `M0 ${STRAND_TOP}`;
   let bulbs = "";
-  let index = 0;
 
-  for (let span = 0; span < spans; span++) {
-    const x0 = span * spanWidth;
-    const x1 = x0 + spanWidth;
-    const cx = x0 + spanWidth / 2;
-    const control = top + sag * 2;
-    wire += `M${x0.toFixed(1)} ${top} Q${cx.toFixed(1)} ${control} ${x1.toFixed(1)} ${top}`;
-    if (span > 0) hooks += `<circle cx="${x0.toFixed(1)}" cy="${top + 1}" r="2.2"/>`;
+  for (const weight of weights) {
+    const length = weight * unit;
+    // Breite Bögen hängen tiefer durch als schmale.
+    const depth = length * sag * rand(0.85, 1.15);
+    wire += `Q${(x + length / 2).toFixed(1)} ${(STRAND_TOP + depth * 2).toFixed(1)} ${(x + length).toFixed(1)} ${STRAND_TOP}`;
 
-    for (const t of [0.17, 0.39, 0.61, 0.83]) {
-      const point = pointOnCurve(t, x0, cx, x1, top, control);
-      const angle = ((Math.atan2(point.dy, point.dx) * 180) / Math.PI) * 0.55;
-      const colorIndex = index % BULB_COLORS.length;
-      const duration = random(1.6, 3.4).toFixed(2);
-      const delay = (-(index % 7) * 0.45 - random(0, 1.2)).toFixed(2);
-      bulbs += `<g class="bulb" style="--duration:${duration}s;--delay:${delay}s" transform="translate(${point.x.toFixed(1)} ${point.y.toFixed(1)}) rotate(${angle.toFixed(1)})">
-        <circle class="bulb-glow" cy="11" r="15" fill="url(#bulb-glow-${colorIndex})"/>
-        <rect x="-2.6" y="-0.5" width="5.2" height="5.5" rx="1.2" fill="#2a3038"/>
-        <path class="bulb-glass" d="M-3.6 4.6 C -6 8.5, -5.2 15, 0 18.5 C 5.2 15, 6 8.5, 3.6 4.6 Z" fill="${BULB_COLORS[colorIndex]}"/>
-        <ellipse cx="-1.6" cy="9.5" rx="1" ry="2.8" fill="#fff" opacity="0.55"/>
-      </g>`;
-      index++;
+    const count = Math.max(2, Math.round(length / spacing));
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5 + rand(-0.14, 0.14)) / count;
+      const y = STRAND_TOP + 4 * depth * t * (1 - t);
+      const transform = `translate(${(x + length * t).toFixed(1)} ${y.toFixed(1)}) rotate(${rand(-7, 7).toFixed(1)})`;
+      // Die meisten Birnen leuchten ruhig, nur einzelne flackern sichtbar.
+      const low = rand(0, 1) < 0.2 ? rand(0.35, 0.55) : rand(0.8, 0.92);
+      const style = `--low:${low.toFixed(2)};--duration:${rand(3.5, 8).toFixed(2)}s;--delay:${(-rand(0, 8)).toFixed(2)}s`;
+      bulbs += `<g transform="${transform}">${bulb(style)}</g>`;
     }
+    x += length;
   }
-
-  const gradients = BULB_COLORS.map(
-    (color, i) =>
-      `<radialGradient id="bulb-glow-${i}"><stop offset="0" stop-color="${color}" stop-opacity="0.65"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`,
-  ).join("");
-
-  return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-    <defs>${gradients}</defs>
-    <path d="${wire}" fill="none" stroke="#1b1f24" stroke-width="1.8"/>
-    <path d="${wire}" fill="none" stroke="#3a4250" stroke-width="0.6" transform="translate(0 -0.6)"/>
-    <g fill="#2a3038">${hooks}</g>
-    ${bulbs}
-  </svg>`;
+  return { wire, bulbs };
 }
 
+function buildLightString(width) {
+  const front = buildStrand(width, {
+    seed: 24,
+    spanWidth: 250,
+    sag: 0.075,
+    spacing: 40,
+    bulb: (style) => `
+      <path d="M-1.9 0h3.8l-.3 4.6h-3.2z" fill="#14181c"/>
+      <path d="M-1.9 1.6h3.8M-1.8 3.1h3.6" stroke="#4a535d" stroke-width=".5"/>
+      <path d="${BULB_GLASS}" fill="#6b4a22"/>
+      <g class="bulb-light" style="${style}">
+        <circle cy="9" r="17" fill="url(#bulb-halo)"/>
+        <path d="${BULB_GLASS}" fill="url(#bulb-glass)"/>
+      </g>`,
+  });
+  // Zweiter Strang weiter hinten: kleiner, dunkler und unscharf (siehe .light-string-back)
+  const back = buildStrand(width, {
+    seed: 7,
+    spanWidth: 330,
+    sag: 0.03,
+    spacing: 31,
+    bulb: (style) => `<circle class="bulb-light" style="${style}" cy="2.5" r="1.7" fill="#ffc36b"/>`,
+  });
+
+  return `<svg width="${width}" height="${LIGHTS_HEIGHT}" viewBox="0 0 ${width} ${LIGHTS_HEIGHT}">
+    <defs>
+      <radialGradient id="bulb-halo">
+        <stop offset="0" stop-color="#ffc56e" stop-opacity=".6"/>
+        <stop offset=".3" stop-color="#ffae4a" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="bulb-glass" cx=".5" cy=".52" r=".62">
+        <stop offset="0" stop-color="#fffdf5"/>
+        <stop offset=".4" stop-color="#ffe9b8"/>
+        <stop offset="1" stop-color="#f2a33c"/>
+      </radialGradient>
+    </defs>
+    <g class="light-string-back">
+      <path d="${back.wire}" fill="none" stroke="#0b0e11" stroke-width="1"/>
+      ${back.bulbs}
+    </g>
+    <path d="${front.wire}" fill="none" stroke="#0b0e11" stroke-width="2"/>
+    <path d="${front.wire}" fill="none" stroke="#2b3239" stroke-width=".9" stroke-dasharray="3 1.4"/>
+    ${front.bulbs}
+  </svg>`;
+}
 /* ---------- Schnee ---------- */
 
 function createCrystalSprite() {

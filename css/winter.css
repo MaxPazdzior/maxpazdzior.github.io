@@ -161,8 +161,10 @@ html[data-snow-cursor="pointer"] * {
   top: 100%;
   left: 0;
   right: 0;
-  height: 52px;
+  height: 56px;
   pointer-events: none;
+  /* Nur oben abschneiden: Das Kabel kommt hinter der Navigation hervor. */
+  clip-path: inset(0 0 -20px 0);
 }
 
 .light-string svg {
@@ -170,34 +172,18 @@ html[data-snow-cursor="pointer"] * {
   overflow: visible;
 }
 
-.bulb-glass,
-.bulb-glow {
-  animation: bulb-twinkle var(--duration) ease-in-out var(--delay) infinite;
+.light-string-back {
+  opacity: 0.5;
+  filter: blur(0.8px);
 }
 
-.bulb-glow {
-  animation-name: bulb-glow;
+.bulb-light {
+  animation: bulb-shimmer var(--duration) ease-in-out var(--delay) infinite alternate;
 }
 
-@keyframes bulb-twinkle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.55;
-  }
-}
-
-@keyframes bulb-glow {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.15;
+@keyframes bulb-shimmer {
+  to {
+    opacity: var(--low);
   }
 }
 
