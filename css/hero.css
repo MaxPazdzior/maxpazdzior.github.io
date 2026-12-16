@@ -642,19 +642,39 @@
   display: none;
 }
 
-/* Solange es die Urlaubskarte gibt, tauscht sie mit Discord den Platz: Der Timer braucht wenig
-   Höhe, der Discord-Status bekommt das hohe Feld neben der Beziehungskarte. */
+/* Anordnung je nach Discord-Status (.is-active setzt js/modules/presence.js):
+   Läuft etwas:  Urlaub | Umschulung  /  Ortszeit  /  Discord (groß) | Beziehung
+   Läuft nichts: Discord (klein) | Umschulung  /  Ortszeit  /  Urlaub als schmale Zeile  /  Beziehung */
 @media (min-width: 821px) {
-  .hero-live:has(> .hero-holiday) > .hero-holiday {
+  .hero-live:has(> .live-status.is-active) > .hero-holiday {
     order: -1;
   }
 
-  .hero-live:has(> .hero-holiday) > .live-status {
+  .hero-live:has(> .live-status.is-active) > .live-status {
     order: 1;
   }
 
-  .hero-live:has(> .hero-holiday) > .hero-love {
+  .hero-live:has(> .live-status.is-active) > .hero-love {
+    grid-column: auto;
     order: 2;
+  }
+
+  .hero-live:has(> .live-status:not(.is-active)) > .hero-holiday {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .hero-live:has(> .live-status:not(.is-active)) > .hero-holiday .hero-card-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Ohne Nachbarkarte bekommt die Umschulung die ganze Zeile. */
+  .hero-live:not(:has(> .hero-holiday, > .live-status:not(.is-active))) > .hero-progress {
+    grid-column: 1 / -1;
   }
 }
 
@@ -917,9 +937,8 @@ a.hero-card:hover {
   animation-delay: 0.4s;
 }
 
-/* Die Ortszeit füllt eine eigene Zeile. Bleibt danach eine Karte übrig, geht diese hier
-   über die ganze Breite, damit keine Lücke bleibt. */
-.hero-love:nth-child(even) {
+/* Ganze Breite, nur neben der großen Discord-Karte halb so breit (siehe .hero-live oben) */
+.hero-love {
   grid-column: 1 / -1;
 }
 

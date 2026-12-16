@@ -164,7 +164,39 @@ html[data-snow-cursor="pointer"] * {
   height: 56px;
   pointer-events: none;
   /* Nur oben abschneiden: Das Kabel kommt hinter der Navigation hervor. */
-  clip-path: inset(0 0 -20px 0);
+  clip-path: inset(0 0 -30px 0);
+}
+
+.garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  filter: drop-shadow(0 3px 4px #0008);
+}
+
+.light-string svg {
+  position: relative;
+}
+
+/* In der Girlande verschwindet das Kabel fast im Grün. */
+.garland + svg .light-string-wire {
+  opacity: 0.3;
+}
+
+.bauble {
+  position: absolute;
+  transform-origin: 50% 0;
+  animation: bauble-swing var(--duration) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes bauble-swing {
+  from {
+    transform: rotate(calc(var(--swing) * -1));
+  }
+
+  to {
+    transform: rotate(var(--swing));
+  }
 }
 
 .light-string svg {

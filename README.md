@@ -27,6 +27,7 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 - **Live-Fortschritt der Umschulung:** Zeitleiste und Kennzahlen werden anhand des aktuellen Datums berechnet.
 - **Discord-Live-Status:** Zeigt über [Lanyard](https://github.com/Phineas/lanyard) alle gleichzeitigen Aktivitäten, z. B. Spotify und VS Code. Ein Klick auf die Kachel öffnet eine Großansicht mit allen Details.
 - **Live-Wetter in der Ortszeit-Kachel:** Temperaturen in Gelsenkirchen und Hamburg, dazu ein animierter Hintergrund wie in Wetter-Apps (Sonne, Mond mit echter Mondphase, Sterne, Wolken, Regen, Schnee, Nebel, Gewitter, Dämmerung). Vorschau: `?wetter=61,nacht`.
+- **Winter- und Weihnachtsdeko:** Von Dezember bis Februar gibt es Schnee, eine bunte Lichterkette und ein Winterdorf mit Dampflok am Seitenende, bis zum 6. Januar dazu Tannengirlande, Adventskranz, Schneekugel, Weihnachtsbaum und Geschenke zum Auspacken. Alles ist im Code gezeichnet, ohne Bilddateien. Vorschau: `?winter=an`.
 - **Besucherzähler und Gästebuch:** Live-Zähler und Nachrichten an mich, die ich vorher über `#admin` freigebe.
 - **Datenschutz:** Schriften, Icons und Skripte liegen lokal, Live-Daten laufen über einen eigenen Cloudflare Worker (`worker/`).
   Besucher verbinden sich mit keinem fremden Dienst, eine Content Security Policy erlaubt nur eigene Skripte.
@@ -61,6 +62,7 @@ Die Website ist bewusst ohne Framework und ohne Build-Schritt umgesetzt: HTML, C
 | `js/data/leks.js` | Daten für den LEK-Tracker |
 | `js/data/snippets.js` | Code-Beispiele mit Erklärungen |
 | `js/data/galleries.js` | Bilder und Bildunterschriften der Galerien |
+| `js/data/gifts.js` | Texte und Farben der Geschenke unter dem Weihnachtsbaum |
 | `img/` | Logo, Vorschaubild `og-image.png` und Screenshots der Projekte |
 | `vendor/` | Lokale Kopien von Schriften (Inter, Space Grotesk, JetBrains Mono), Font Awesome und highlight.js |
 | `worker/` | Cloudflare Worker für Gästebuch, Besucherzähler und Live-Daten, Einrichtung siehe `worker/README.md` |

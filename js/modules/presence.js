@@ -6,6 +6,8 @@ import { createPresenceDialog } from "./presence-dialog.js";
 // damit die IP-Adressen der Besucher dort nicht ankommen. Bilder laufen ebenfalls über den Worker.
 const POLL_MS = 10_000;
 const TICK_MS = 1000;
+// So lange bleibt die Kachel nach der letzten Aktivität noch groß, damit sie zwischen zwei Liedern nicht springt.
+const SHRINK_DELAY_MS = 30_000;
 const SPOTIFY_ART_PREFIX = "https://i.scdn.co/";
 const ACTIVITY_PLAYING = 0;
 const ACTIVITY_STREAMING = 1;
@@ -39,6 +41,7 @@ let dialog = null;
 let contactPill = null;
 let faviconLogo = null;
 let faviconStatus = null;
+let lastActiveAt = -Infinity;
 
 /* ---------- Daten ---------- */
 
@@ -277,6 +280,10 @@ function renderHero() {
   hero.root.classList.remove("is-loading");
   hero.root.dataset.presence = status;
   hero.root.dataset.kind = shown.kind;
+  // Groß nur, wenn gerade etwas läuft, sonst so klein wie die anderen Karten (Anordnung in css/hero.css).
+  if (activities.some(({ kind }) => kind !== "custom")) lastActiveAt = Date.now();
+  else if (status === "offline") lastActiveAt = -Infinity;
+  hero.root.classList.toggle("is-active", Date.now() - lastActiveAt < SHRINK_DELAY_MS);
   setImage(hero.avatar, avatar);
   hero.state.textContent = `${STATUS_LABELS[status]} auf Discord`;
 

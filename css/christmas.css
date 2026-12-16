@@ -1,0 +1,178 @@
+/* Weihnachtsdeko: Elemente kommen aus js/modules/christmas.js, winter-village.js und winter-lights.js */
+
+/* ---------- Adventskranz und Schneekugel ---------- */
+
+.christmas-corner {
+  padding-bottom: 0;
+}
+
+.christmas-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 48px;
+  align-items: end;
+  margin-top: 32px;
+}
+
+.christmas-items figure {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  margin: 0;
+}
+
+.christmas-items canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+}
+
+.christmas-items figcaption {
+  color: var(--color-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.snow-globe {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 40% 40% 12% 12%;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 95%;
+}
+
+.snow-globe:disabled {
+  cursor: default;
+}
+
+.snow-globe.is-shaking {
+  animation: globe-shake 0.7s ease-in-out;
+}
+
+@keyframes globe-shake {
+  15% {
+    transform: translateX(-9px) rotate(-5deg);
+  }
+
+  32% {
+    transform: translateX(9px) rotate(5deg);
+  }
+
+  50% {
+    transform: translateX(-7px) rotate(-4deg);
+  }
+
+  68% {
+    transform: translateX(5px) rotate(3deg);
+  }
+
+  85% {
+    transform: translateX(-2px) rotate(-1deg);
+  }
+}
+
+/* ---------- Winterdorf ---------- */
+
+.winter-scene {
+  position: relative;
+  height: clamp(300px, 34vw, 430px);
+  overflow: hidden;
+}
+
+.winter-scene canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.winter-scene + .site-footer {
+  border-top: 0;
+}
+
+/* ---------- Geschenke ---------- */
+
+.gift {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* Ankerpunkt ist die Mitte der Unterkante. */
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 4px 5px #0a142688);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.gift svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.gift:hover {
+  transform: translate(-50%, -100%) scale(1.07) rotate(-1.5deg);
+}
+
+.gift-light {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.gift-lid {
+  transform-origin: 59px 20px;
+  transition: transform 0.6s var(--ease-out), opacity 0.6s;
+}
+
+.gift.is-open .gift-light {
+  opacity: 0.9;
+}
+
+.gift.is-open .gift-lid {
+  opacity: 0;
+  transform: translate(10px, -26px) rotate(32deg);
+}
+
+.gift-note {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: min(440px, calc(100% - 32px));
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px solid #e8c06a55;
+  border-radius: 14px;
+  background: #12161ced;
+  box-shadow: 0 24px 60px -24px #000;
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 1.5;
+  transform: translateX(-50%);
+  animation: gift-note-in 0.5s var(--ease-out);
+}
+
+.gift-note b {
+  display: block;
+  margin-top: 8px;
+  color: var(--color-yellow);
+  font-weight: 600;
+}
+
+.gift-note[hidden] {
+  display: none;
+}
+
+@keyframes gift-note-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 18px) scale(0.96);
+  }
+}
+
+@media (max-width: 720px) {
+  .christmas-items {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+}
