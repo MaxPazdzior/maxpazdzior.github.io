@@ -36,7 +36,7 @@ const BUSY_START_HOUR = 8;
 const BUSY_END_HOUR = 16;
 
 // Steht während des Urlaubs aus holiday-countdown.js den ganzen Tag in der Kachel.
-const VACATION_TEXT = "Im Weihnachtsurlaub bei meiner Frau. Nicht immer zu erreichen";
+const VACATION_TEXT = "Im Weihnachtsurlaub bei meiner Partnerin. Nicht immer zu erreichen";
 
 // Gesetzliche Feiertage in Nordrhein-Westfalen
 const FIXED_HOLIDAYS = {
