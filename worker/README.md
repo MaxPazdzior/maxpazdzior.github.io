@@ -47,14 +47,15 @@ weil die Nachrichten dabei an Discord übertragen werden.
 | `POST /api/admin/messages/:id` | freigeben (nur mit Passwort) |
 | `DELETE /api/admin/messages/:id` | löschen (nur mit Passwort) |
 | `GET /api/presence` | Discord-Status von Lanyard (5 Sekunden zwischengespeichert) |
-| `GET /api/weather` | Wetter von Open-Meteo (10 Minuten zwischengespeichert) |
+| `GET /api/weather` | Wetter in Gelsenkirchen von Open-Meteo (10 Minuten zwischengespeichert) |
+| `GET /api/weather/hamburg` | Wetter in Hamburg, sonst wie oben |
 | `GET /api/discord-server` | Mitglieder- und Online-Zahl des Discord-Servers |
 | `GET /api/img?u=<url>` | Bilder, nur von `cdn.discordapp.com`, `media.discordapp.net` und `i.scdn.co` |
 
 Schutz gegen Missbrauch: höchstens 3 Nachrichten und 30 gezählte Aufrufe pro Stunde und IP (IP nur gesalzen gehasht,
 nach einer Stunde gelöscht), höchstens 30 offene Nachrichten gleichzeitig, ein verstecktes Feld gegen Bots und maximal 500 Zeichen.
 
-Discord-ID, Einladungscode und Wetter-Ort stehen in `wrangler.toml`. Wer dort etwas ändert: `npm run deploy`.
+Discord-ID, Einladungscode und Wetter-Orte stehen in `wrangler.toml`. Wer dort etwas ändert: `npm run deploy`.
 
 ## Lokal testen
 

@@ -12,6 +12,9 @@ DISCORD_INVITE = "6SBat4xr5S"
 # Ort für das Wetter (Gelsenkirchen)
 WEATHER_LATITUDE = "51.5177"
 WEATHER_LONGITUDE = "7.0857"
+# Zweiter Ort für das Wetter (Hamburg)
+WEATHER_HAMBURG_LATITUDE = "53.5511"
+WEATHER_HAMBURG_LONGITUDE = "9.9937"
 
 # Geheimnisse stehen nicht hier, "npm run setup" setzt sie automatisch:
 #   ADMIN_PASSWORD  Passwort für die Freigabe (neu: npm run passwort)

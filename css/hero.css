@@ -630,6 +630,8 @@
 .hero-live {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Die Ortszeit braucht eine ganze Zeile, die nächste Karte rückt in die Lücke davor. */
+  grid-auto-flow: dense;
   gap: 14px;
   max-width: 1040px;
 }
@@ -688,17 +690,15 @@ a.hero-card:hover {
 
 .hero-card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   min-width: 0;
 }
 
 .hero-card-title {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .hero-card-title b,
@@ -758,17 +758,28 @@ a.hero-card:hover {
 }
 
 .hero-card small {
-  overflow: hidden;
   color: var(--color-muted);
   font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-/* Ortszeit mit Erreichbarkeit */
+/* Ortszeit mit Erreichbarkeit, über die ganze Breite */
+
+.local-time {
+  grid-column: 1 / -1;
+}
+
+.local-time .hero-card-title {
+  font-size: 16px;
+}
 
 .local-clock {
-  font-size: 16px;
+  font-size: 20px;
+}
+
+.local-weather-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
 }
 
 .local-weather {
@@ -788,23 +799,26 @@ a.hero-card:hover {
   color: var(--color-blue);
 }
 
+.local-weather b {
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .local-busy .hero-card-bar i {
   transition: width 1s linear;
 }
 
-.local-status {
+.hero-card .local-status {
   display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.local-status span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 14.5px;
 }
 
 .status-dot {
   flex: none;
+  translate: 0 -1px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -817,7 +831,12 @@ a.hero-card:hover {
   box-shadow: 0 0 0 3px #f23f4326;
 }
 
-.local-status.is-busy {
+.local-status.is-limited .status-dot {
+  background: #f0b232;
+  box-shadow: 0 0 0 3px #f0b23226;
+}
+
+.hero-card .local-status:is(.is-busy, .is-limited) {
   color: var(--color-text-soft);
 }
 
@@ -880,8 +899,9 @@ a.hero-card:hover {
   animation-delay: 0.4s;
 }
 
-/* Bei ungerader Kartenzahl über die ganze Breite, damit keine Lücke bleibt */
-.hero-love:nth-child(odd) {
+/* Die Ortszeit füllt eine eigene Zeile. Bleibt danach eine Karte übrig, geht diese hier
+   über die ganze Breite, damit keine Lücke bleibt. */
+.hero-love:nth-child(even) {
   grid-column: 1 / -1;
 }
 
@@ -951,10 +971,6 @@ a.hero-card:hover {
   font-size: 12px;
 }
 
-.love-next span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* Monatstag und Jahrestag: Gruß hervorheben und die Karte sanft leuchten lassen.
    Das Leuchten ist ein eigenes Element mit opacity-Animation, damit nichts neu gemalt wird. */

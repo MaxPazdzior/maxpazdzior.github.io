@@ -6,7 +6,12 @@ import { createWeatherScene } from "./weather-scene.js";
 
 // Uhrzeit bei Max (Deutschland), egal wo die Besucher gerade sind.
 const TIME_ZONE = "Europe/Berlin";
-// Wetter von Open-Meteo für Gelsenkirchen, abgefragt über den eigenen Worker (siehe worker/).
+// Wetter von Open-Meteo, abgefragt über den eigenen Worker (siehe worker/).
+// Der erste Ort bestimmt auch den animierten Hintergrund der Kachel.
+const WEATHER_PLACES = [
+  { city: profile.city, path: "/api/weather" },
+  { city: "Hamburg", path: "/api/weather/hamburg" },
+];
 const WEATHER_REFRESH_MS = 15 * 60 * 1000;
 
 // WMO-Wettercodes von Open-Meteo: [Text, Icon am Tag, Icon in der Nacht]
@@ -26,9 +31,12 @@ const WEATHER_CODES = [
 ];
 
 // Umschulung: Mo–Fr von 08:00 bis 16:00 Uhr, in der Zeit bin ich nicht erreichbar.
-// Ausnahmen: Wochenende, gesetzliche Feiertage in NRW und der Urlaub aus holiday-countdown.js.
+// Ausnahmen: Wochenende und gesetzliche Feiertage in NRW.
 const BUSY_START_HOUR = 8;
 const BUSY_END_HOUR = 16;
+
+// Steht während des Urlaubs aus holiday-countdown.js den ganzen Tag in der Kachel.
+const VACATION_TEXT = "Im Weihnachtsurlaub bei meiner Frau. Nicht immer zu erreichen";
 
 // Gesetzliche Feiertage in Nordrhein-Westfalen
 const FIXED_HOLIDAYS = {
@@ -93,15 +101,15 @@ function localParts(date) {
   const parts = Object.fromEntries(partsFormat.formatToParts(date).map((part) => [part.type, part.value]));
   const isWeekend = parts.weekday === "Sat" || parts.weekday === "Sun";
   const holiday = holidayName(Number(parts.year), Number(parts.month), Number(parts.day));
-  const onVacation = date >= HOLIDAY_START && date < HOLIDAY_HIDE_AFTER;
   // Warum heute keine Umschulung ist – oder null an einem normalen Werktag.
-  const dayOff = isWeekend ? "Wochenende" : holiday ? `Feiertag (${holiday})` : onVacation ? "Urlaub" : null;
+  const dayOff = isWeekend ? "Wochenende" : holiday ? `Feiertag (${holiday})` : null;
   return {
     hour: Number(parts.hour),
     minute: Number(parts.minute),
     second: Number(parts.second),
     isWeekend,
     dayOff,
+    onVacation: date >= HOLIDAY_START && date < HOLIDAY_HIDE_AFTER,
   };
 }
 
@@ -121,9 +129,10 @@ function guessActivity({ hour, dayOff, isWeekend }) {
 }
 
 // Werktags 08:00–16:00 Uhr: nicht erreichbar, mit Countdown bis 16:00 Uhr.
-// Am Wochenende, an Feiertagen und im Urlaub: den ganzen Tag erreichbar.
+// Am Wochenende und an Feiertagen: den ganzen Tag erreichbar. Im Urlaub: nur eingeschränkt.
 function describeAvailability(parts) {
-  const { hour, minute, second, isWeekend, dayOff } = parts;
+  const { hour, minute, second, isWeekend, dayOff, onVacation } = parts;
+  if (onVacation) return { busy: false, limited: true, activity: { icon: "fa-solid fa-gifts" }, text: VACATION_TEXT };
   const activity = guessActivity(parts);
 
   if (dayOff || hour < BUSY_START_HOUR || hour >= BUSY_END_HOUR) {
@@ -151,17 +160,17 @@ function describeWeather(code, isDay) {
   return { text, icon: `fa-solid ${!isDay && nightIcon ? nightIcon : dayIcon}` };
 }
 
-async function updateWeather(element, scene) {
+async function updateWeather({ city, path }, element, scene) {
   if (document.hidden) return;
   try {
-    const data = await (await workerFetch("/api/weather")).json();
+    const data = await (await workerFetch(path)).json();
     const { current } = data;
-    scene.update(data);
+    scene?.update(data);
     const weather = describeWeather(current.weather_code, current.is_day === 1);
     if (!weather) return;
     select("i", element).className = weather.icon;
-    select("span", element).textContent = `${Math.round(current.temperature_2m)} °C`;
-    element.title = `${profile.city}: ${weather.text}`;
+    select("b", element).textContent = `${Math.round(current.temperature_2m)} °C`;
+    element.title = `${city}: ${weather.text}`;
     element.hidden = false;
   } catch {
     // Kein Wetter, dann eben nur die Uhrzeit.
@@ -178,8 +187,10 @@ export function initLocalTime() {
     <i class="hero-card-icon"></i>
     <span class="hero-card-body">
       <span class="hero-card-head">
-        <span class="hero-card-title"><b class="local-clock"></b> bei Max in ${profile.city}</span>
-        <span class="local-weather" hidden><i></i><span></span></span>
+        <span class="hero-card-title"><b class="local-clock"></b> <span class="local-place"></span></span>
+        <span class="local-weather-list">
+          ${WEATHER_PLACES.map(({ city }) => `<span class="local-weather" hidden><i></i>${city} <b></b></span>`).join("")}
+        </span>
       </span>
       <span class="hero-card-meter local-busy" hidden>
         <span class="hero-card-bar"><i></i></span>
@@ -194,6 +205,7 @@ export function initLocalTime() {
 
   const icon = select(".hero-card-icon", chip);
   const clock = select(".local-clock", chip);
+  const place = select(".local-place", chip);
   const status = select(".local-status", chip);
   const statusText = select(".local-status span", chip);
   const meter = select(".local-busy", chip);
@@ -205,10 +217,13 @@ export function initLocalTime() {
     const state = describeAvailability(localParts(now));
 
     clock.textContent = timeFormat.format(now);
+    // Im Urlaub ist Max nicht zu Hause, dann ohne Ort.
+    place.textContent = state.limited ? "bei Max" : `bei Max in ${profile.city}`;
     icon.className = `hero-card-icon ${state.activity.icon}`;
     statusText.textContent = state.text;
     chip.classList.toggle("is-busy", state.busy);
     status.classList.toggle("is-busy", state.busy);
+    status.classList.toggle("is-limited", Boolean(state.limited));
 
     meter.hidden = !state.busy;
     if (state.busy) {
@@ -219,8 +234,10 @@ export function initLocalTime() {
   };
   tick();
 
-  const weather = select(".local-weather", chip);
   if (!workerUrl) return;
-  updateWeather(weather, scene);
-  setInterval(() => updateWeather(weather, scene), WEATHER_REFRESH_MS);
+  const weatherElements = chip.querySelectorAll(".local-weather");
+  const updateAllWeather = () =>
+    WEATHER_PLACES.forEach((weatherPlace, index) => updateWeather(weatherPlace, weatherElements[index], index === 0 ? scene : null));
+  updateAllWeather();
+  setInterval(updateAllWeather, WEATHER_REFRESH_MS);
 }

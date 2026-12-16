@@ -10,7 +10,8 @@
 //
 // Weiterleitung von Live-Daten, damit die IP-Adressen der Besucher bei keinem fremden Dienst landen:
 //   GET    /api/presence            Discord-Status von Lanyard
-//   GET    /api/weather             Wetter von Open-Meteo
+//   GET    /api/weather             Wetter in Gelsenkirchen von Open-Meteo
+//   GET    /api/weather/hamburg     Wetter in Hamburg von Open-Meteo
 //   GET    /api/discord-server      Mitglieder und Online-Zahl des Discord-Servers
 //   GET    /api/img?u=<url>         Bilder von Discord und Spotify
 //
@@ -39,7 +40,10 @@ export default {
       if (request.method === "GET") {
         if (url.pathname === "/api/guestbook") return json(await readGuestbook(env), 200, cors);
         if (url.pathname === "/api/presence") return json(await readPresence(env), 200, cors);
-        if (url.pathname === "/api/weather") return json(await readWeather(env), 200, cors);
+        if (url.pathname === "/api/weather") return json(await readWeather(env.WEATHER_LATITUDE, env.WEATHER_LONGITUDE), 200, cors);
+        if (url.pathname === "/api/weather/hamburg") {
+          return json(await readWeather(env.WEATHER_HAMBURG_LATITUDE, env.WEATHER_HAMBURG_LONGITUDE), 200, cors);
+        }
         if (url.pathname === "/api/discord-server") return json(await readDiscordServer(env), 200, cors);
         if (url.pathname === "/api/img") return await proxyImage(url.searchParams.get("u"));
       }
@@ -139,11 +143,11 @@ function readPresence(env) {
   return cachedJson(`https://api.lanyard.rest/v1/users/${encodeURIComponent(env.DISCORD_USER_ID)}`, 5_000);
 }
 
-function readWeather(env) {
+function readWeather(latitude, longitude) {
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.search = new URLSearchParams({
-    latitude: env.WEATHER_LATITUDE,
-    longitude: env.WEATHER_LONGITUDE,
+    latitude,
+    longitude,
     current: "temperature_2m,weather_code,is_day",
     // Sonnenauf- und -untergang für die Dämmerung im animierten Wetter-Hintergrund
     daily: "sunrise,sunset",
